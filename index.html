@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2f6f62">
   <title>Neujahresvorsätze 2027</title>
   <!-- ?v=… bei jeder Änderung erhöhen, damit Browser keine alte Datei aus dem Zwischenspeicher nehmen -->
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <header class="kopf">
@@ -59,9 +59,9 @@
     <section id="ansicht-fortschritt" class="ansicht" hidden>
       <div class="karte">
         <h2>Deine 60 Tage</h2>
+        <div id="raster" class="raster" role="group" aria-label="60-Tage-Raster"></div>
         <p id="raster-summe" class="raster-summe"></p>
         <p id="raster-details" class="info"></p>
-        <div id="raster" class="raster" role="group" aria-label="60-Tage-Raster"></div>
         <ul class="legende" aria-label="Legende">
           <li><span class="kaestchen voll" aria-hidden="true"></span>beides geschafft</li>
           <li><span class="kaestchen halb" aria-hidden="true"></span>eins geschafft</li>
@@ -189,6 +189,6 @@
 
   <p id="speicher-warnung" class="speicher-warnung" hidden>Achtung: Speichern im Browser klappt gerade nicht. Deine Häkchen gehen beim Schließen verloren.</p>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

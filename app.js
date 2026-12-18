@@ -702,9 +702,17 @@ function timerUeberspringen() {
   timerZeichnen();
 }
 
+// Die Frage passt sich an: Ist der Tag schon geschafft, bleibt er es auch nach dem Abbrechen.
+function abbrechenFrage() {
+  const zaehlt = timer.nr >= 1 && timer.nr <= ANZAHL_TAGE;
+  if (!zaehlt) return "Morgenprogramm abbrechen?";
+  if (tagDaten(timer.datum).fitness) return "Morgenprogramm abbrechen? Dein Tag bleibt trotzdem abgehakt.";
+  return "Morgenprogramm abbrechen? Der Tag wird dann nicht abgehakt.";
+}
+
 function timerAbbrechen() {
   if (!timer) return;
-  if (!confirm("Morgenprogramm abbrechen? Der Tag wird dann nicht abgehakt.")) return;
+  if (!confirm(abbrechenFrage())) return;
   timerBeenden();
   zeigeHauptansicht();
 }
