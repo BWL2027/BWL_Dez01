@@ -1,6 +1,6 @@
-// Neujahresvorsätze 2027 – Runde 2
+// Neujahresvorsätze 2027 – Runde 3
 // Startdatum, Heute-Ansicht, Ernährungs-Checkliste, Speichern im Browser,
-// Morgenprogramm mit Timer und Ton.
+// Morgenprogramm mit Timer und Ton, 60-Tage-Raster, Lebensmittel-Ampel.
 
 "use strict";
 
@@ -47,6 +47,71 @@ const PLAENE = [
     "wandliegestuetz", "waden", "ausfallschritt", "marschieren", "wandkniebeuge",
     "wandliegestuetz", "ausfallschritt", "katzekuh", "bruecke", "schultern"],
 ];
+
+// ---------- Lebensmittel-Ampel ----------
+// Allgemeine Orientierung bei Fructoseunverträglichkeit und Gastritis.
+// Keine medizinische Quelle – Verträglichkeit ist bei jedem anders.
+
+const LEBENSMITTEL = [
+  // Grün: meist gut verträglich
+  { name: "Reis", farbe: "gruen", grund: "Leicht verdaulich, kein Fruchtzucker" },
+  { name: "Kartoffeln (gekocht)", farbe: "gruen", grund: "Mild und gut verträglich" },
+  { name: "Haferflocken", farbe: "gruen", grund: "Schonend für den Magen" },
+  { name: "Hirse", farbe: "gruen", grund: "Leicht verdaulich, kein Fruchtzucker" },
+  { name: "Karotte (gegart)", farbe: "gruen", grund: "Gegart mild und gut verträglich" },
+  { name: "Zucchini", farbe: "gruen", grund: "Wenig Fruchtzucker, mild" },
+  { name: "Kürbis", farbe: "gruen", grund: "Mild, gegart gut verträglich" },
+  { name: "Pastinake", farbe: "gruen", grund: "Gegart mild und sättigend" },
+  { name: "Spinat (gegart)", farbe: "gruen", grund: "Wenig Fruchtzucker" },
+  { name: "Gurke", farbe: "gruen", grund: "Mild, wenig Fruchtzucker" },
+  { name: "Fenchel (gegart)", farbe: "gruen", grund: "Mild, wird oft gut vertragen" },
+  { name: "Hähnchen, Pute", farbe: "gruen", grund: "Mageres Fleisch, leicht verdaulich" },
+  { name: "Fisch (gedünstet)", farbe: "gruen", grund: "Mager und leicht verdaulich" },
+  { name: "Ei (gekocht)", farbe: "gruen", grund: "Kein Fruchtzucker, gut verträglich" },
+  { name: "Naturjoghurt", farbe: "gruen", grund: "Mild, ohne Zucker und Frucht wählen" },
+  { name: "Kamillentee", farbe: "gruen", grund: "Beruhigt den Magen" },
+  { name: "Fencheltee", farbe: "gruen", grund: "Mild für den Magen" },
+  { name: "Stilles Wasser", farbe: "gruen", grund: "Ohne Kohlensäure schonend" },
+
+  // Gelb: in kleinen Mengen testen
+  { name: "Banane", farbe: "gelb", grund: "Wenig Fruchtzucker, kleine Portion testen" },
+  { name: "Heidelbeeren", farbe: "gelb", grund: "Wenig Fruchtzucker, kleine Portion testen" },
+  { name: "Erdbeeren", farbe: "gelb", grund: "Eher wenig Fruchtzucker, Säure kann reizen" },
+  { name: "Kiwi", farbe: "gelb", grund: "Säure kann den Magen reizen" },
+  { name: "Tomate", farbe: "gelb", grund: "Säure kann den Magen reizen" },
+  { name: "Paprika (gegart)", farbe: "gelb", grund: "Roh schwer verdaulich, gegart besser" },
+  { name: "Brokkoli", farbe: "gelb", grund: "Kann blähen, gegart besser" },
+  { name: "Vollkornbrot", farbe: "gelb", grund: "Viele Ballaststoffe, gut kauen und testen" },
+  { name: "Nudeln (Weizen)", farbe: "gelb", grund: "Weizen enthält Fructane, die manche nicht vertragen" },
+  { name: "Nüsse", farbe: "gelb", grund: "Fettreich, nur kleine Mengen" },
+  { name: "Avocado", farbe: "gelb", grund: "Fettreich, enthält etwas Sorbit" },
+  { name: "Schwarzer Tee", farbe: "gelb", grund: "Kann den Magen reizen, schwach aufbrühen" },
+  { name: "Schokolade", farbe: "gelb", grund: "Fett und Zucker, nur ein kleines Stück" },
+
+  // Rot: besser meiden
+  { name: "Apfel", farbe: "rot", grund: "Viel Fruchtzucker" },
+  { name: "Birne", farbe: "rot", grund: "Viel Fruchtzucker und Sorbit" },
+  { name: "Mango", farbe: "rot", grund: "Viel Fruchtzucker" },
+  { name: "Weintrauben", farbe: "rot", grund: "Viel Fruchtzucker" },
+  { name: "Wassermelone", farbe: "rot", grund: "Viel Fruchtzucker" },
+  { name: "Trockenobst", farbe: "rot", grund: "Sehr viel Fruchtzucker" },
+  { name: "Honig", farbe: "rot", grund: "Sehr viel Fruchtzucker" },
+  { name: "Agavendicksaft", farbe: "rot", grund: "Sehr viel Fruchtzucker" },
+  { name: "Fruchtsaft", farbe: "rot", grund: "Viel Fruchtzucker, oft sauer" },
+  { name: "Limonade, Cola", farbe: "rot", grund: "Zucker und Kohlensäure" },
+  { name: "Orange, Zitrusfrüchte", farbe: "rot", grund: "Säure reizt den Magen" },
+  { name: "Zwiebel (roh)", farbe: "rot", grund: "Reizt den Magen, enthält Fructane" },
+  { name: "Knoblauch", farbe: "rot", grund: "Reizt den Magen, enthält Fructane" },
+  { name: "Scharfe Gewürze (Chili, Pfeffer)", farbe: "rot", grund: "Reizt die Magenschleimhaut" },
+  { name: "Kaffee", farbe: "rot", grund: "Reizt den Magen" },
+  { name: "Alkohol", farbe: "rot", grund: "Reizt die Magenschleimhaut" },
+  { name: "Sorbit (zuckerfreie Kaugummis, Bonbons)", farbe: "rot", grund: "Verschlechtert die Aufnahme von Fruchtzucker" },
+  { name: "Frittiertes (z. B. Pommes)", farbe: "rot", grund: "Fettig, belastet den Magen" },
+  { name: "Fette Wurst", farbe: "rot", grund: "Fettig und oft scharf gewürzt" },
+  { name: "Ketchup", farbe: "rot", grund: "Zucker und Säure" },
+];
+
+const AMPEL_TEXT = { gruen: "Gut", gelb: "Testen", rot: "Meiden" };
 
 // Zweite Runde mit anderen Übungen: immer 5 Minuten
 const EXTRA_PLAN = ["hueftkreisen", "rumpfdrehung", "kniehub", "beinpendeln", "seittippen"];
@@ -203,8 +268,10 @@ function zeigeAnsicht(name) {
   for (const s of document.querySelectorAll(".ansicht")) {
     s.hidden = s.id !== `ansicht-${name}`;
   }
+  // Die Tag-Ansicht gehört zum Bereich „Fortschritt“
+  const leistenName = name === "tag" ? "fortschritt" : name;
   for (const b of document.querySelectorAll(".leiste button")) {
-    const aktiv = b.dataset.ansicht === name;
+    const aktiv = b.dataset.ansicht === leistenName;
     b.classList.toggle("aktiv", aktiv);
     if (aktiv) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
@@ -218,7 +285,11 @@ function zeichnen() {
     return;
   }
   el("leiste").hidden = false;
+  if (aktiveAnsicht === "tag" && !nachtragDatum) aktiveAnsicht = "fortschritt";
   if (aktiveAnsicht === "heute") zeichneHeute();
+  if (aktiveAnsicht === "fortschritt") zeichneRaster();
+  if (aktiveAnsicht === "tag") zeichneNachtrag();
+  if (aktiveAnsicht === "lebensmittel") zeichneLebensmittel();
   if (aktiveAnsicht === "einstellungen") zeichneEinstellungen();
   zeigeAnsicht(aktiveAnsicht);
 }
@@ -280,8 +351,8 @@ function zeichneFitness(datum, nr) {
   el("fitness-hand").checked = erledigt;
 }
 
-function zeichneCheckliste(datum, darfAbhaken) {
-  const liste = el("checkliste");
+function zeichneCheckliste(datum, darfAbhaken, listeId = "checkliste", standId = "ernaehrung-stand") {
+  const liste = el(listeId);
   liste.textContent = "";
   const erledigt = darfAbhaken ? tagDaten(datum).ernaehrung : [];
 
@@ -294,7 +365,7 @@ function zeichneCheckliste(datum, darfAbhaken) {
     box.disabled = !darfAbhaken;
     box.addEventListener("change", () => {
       setzeGewohnheit(datum, g.id, box.checked);
-      zeichneStand(datum, true);
+      zeichneStand(datum, true, standId);
     });
     const span = document.createElement("span");
     span.textContent = g.text;
@@ -303,11 +374,11 @@ function zeichneCheckliste(datum, darfAbhaken) {
     liste.append(li);
   }
 
-  zeichneStand(datum, darfAbhaken);
+  zeichneStand(datum, darfAbhaken, standId);
 }
 
-function zeichneStand(datum, darfAbhaken) {
-  const stand = el("ernaehrung-stand");
+function zeichneStand(datum, darfAbhaken, standId = "ernaehrung-stand") {
+  const stand = el(standId);
   if (!darfAbhaken) {
     stand.textContent = "";
     stand.classList.remove("geschafft");
@@ -328,6 +399,130 @@ function zaehleErnaehrungsTage() {
     if (nr >= 1 && nr <= ANZAHL_TAGE && tag.ernaehrung.length >= ERNAEHRUNG_ZIEL) zahl++;
   }
   return zahl;
+}
+
+// ---------- 60-Tage-Raster ----------
+
+let nachtragDatum = null; // Tag, der gerade nachgetragen wird
+
+function ernaehrungGeschafft(tag) {
+  return tag.ernaehrung.length >= ERNAEHRUNG_ZIEL;
+}
+
+// "voll", "halb", "leer" oder "zukunft"
+function tagZustand(datum, heuteDatum) {
+  if (tagesZahl(datum) > tagesZahl(heuteDatum)) return "zukunft";
+  const tag = tagDaten(datum);
+  const zahl = (ernaehrungGeschafft(tag) ? 1 : 0) + (tag.fitness ? 1 : 0);
+  if (zahl === 2) return "voll";
+  if (zahl === 1) return "halb";
+  return "leer";
+}
+
+const ZUSTAND_TEXT = {
+  voll: "beides geschafft",
+  halb: "eins geschafft",
+  leer: "nicht geschafft",
+  zukunft: "kommt noch",
+};
+
+function zeichneRaster() {
+  const heuteDatum = heute();
+  const raster = el("raster");
+  raster.textContent = "";
+  let voll = 0;
+  let ernaehrung = 0;
+  let fitness = 0;
+
+  for (let i = 0; i < ANZAHL_TAGE; i++) {
+    const datum = datumPlusTage(daten.startDatum, i);
+    const zustand = tagZustand(datum, heuteDatum);
+    const istHeute = datum === heuteDatum;
+    const tag = tagDaten(datum);
+    if (zustand !== "zukunft") {
+      if (zustand === "voll") voll++;
+      if (ernaehrungGeschafft(tag)) ernaehrung++;
+      if (tag.fitness) fitness++;
+    }
+
+    const feld = document.createElement("button");
+    feld.type = "button";
+    feld.className = `tag-feld ${zustand}${istHeute ? " heute" : ""}`;
+    feld.textContent = i + 1;
+    feld.setAttribute(
+      "aria-label",
+      `Tag ${i + 1}, ${datumSchoen(datum)}: ${istHeute ? "heute, " : ""}${ZUSTAND_TEXT[zustand]}`
+    );
+    if (zustand === "zukunft") {
+      feld.disabled = true;
+    } else {
+      feld.addEventListener("click", () => tagOeffnen(datum));
+    }
+    raster.append(feld);
+  }
+
+  el("raster-summe").textContent = `${voll} von ${ANZAHL_TAGE} Tagen voll geschafft`;
+  el("raster-details").textContent = `Ernährung: ${ernaehrung} Tage · Morgenprogramm: ${fitness} Tage`;
+}
+
+function tagOeffnen(datum) {
+  if (datum === heute()) {
+    aktiveAnsicht = "heute";
+  } else {
+    nachtragDatum = datum;
+    aktiveAnsicht = "tag";
+  }
+  zeichnen();
+  window.scrollTo(0, 0);
+}
+
+function zeichneNachtrag() {
+  const datum = nachtragDatum;
+  const nr = tagNummer(daten.startDatum, datum);
+  el("nachtrag-titel").textContent = `Tag ${nr} nachtragen`;
+  el("nachtrag-datum").textContent = datumSchoen(datum);
+  zeichneCheckliste(datum, true, "nachtrag-checkliste", "nachtrag-stand");
+  el("nachtrag-fitness").checked = tagDaten(datum).fitness;
+}
+
+// ---------- Lebensmittel-Ampel ----------
+
+let lmFilter = "alle";
+
+function zeichneLebensmittel() {
+  const suche = el("lm-suche").value.trim().toLowerCase();
+  const liste = el("lm-liste");
+  liste.textContent = "";
+
+  const treffer = LEBENSMITTEL.filter(
+    (lm) => (lmFilter === "alle" || lm.farbe === lmFilter) && lm.name.toLowerCase().includes(suche)
+  );
+
+  for (const lm of treffer) {
+    const li = document.createElement("li");
+    const ampel = document.createElement("span");
+    ampel.className = `ampel ${lm.farbe}`;
+    ampel.textContent = AMPEL_TEXT[lm.farbe];
+    const text = document.createElement("span");
+    const name = document.createElement("span");
+    name.className = "lm-name";
+    name.textContent = lm.name;
+    const grund = document.createElement("span");
+    grund.className = "lm-grund";
+    grund.textContent = lm.grund;
+    text.append(name, grund);
+    li.append(ampel, text);
+    liste.append(li);
+  }
+
+  el("lm-anzahl").textContent =
+    treffer.length === 0
+      ? "Nichts gefunden. Versuche ein anderes Wort."
+      : treffer.length === 1 ? "1 Lebensmittel" : `${treffer.length} Lebensmittel`;
+
+  for (const b of document.querySelectorAll(".filter button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.filter === lmFilter));
+  }
 }
 
 function zeichneEinstellungen() {
@@ -626,6 +821,40 @@ el("fitness-hand").addEventListener("change", (e) => {
 el("einst-ton").addEventListener("change", (e) => {
   daten.tonAn = e.target.checked;
   speichern();
+});
+
+el("tag-zurueck").addEventListener("click", () => {
+  nachtragDatum = null;
+  aktiveAnsicht = "fortschritt";
+  zeichnen();
+});
+
+el("nachtrag-fitness").addEventListener("change", (e) => {
+  if (nachtragDatum) setzeFitness(nachtragDatum, e.target.checked);
+});
+
+el("lm-suche").addEventListener("input", zeichneLebensmittel);
+
+for (const b of document.querySelectorAll(".filter button")) {
+  b.addEventListener("click", () => {
+    lmFilter = b.dataset.filter;
+    zeichneLebensmittel();
+  });
+}
+
+el("alles-loeschen").addEventListener("click", () => {
+  if (!confirm("Wirklich alles löschen? Alle Häkchen und das Startdatum gehen verloren.")) return;
+  try {
+    localStorage.removeItem(SPEICHER_SCHLUESSEL);
+  } catch (fehler) {
+    // Wenn Löschen nicht klappt, wird unten trotzdem neu gestartet
+  }
+  daten = leereDaten();
+  nachtragDatum = null;
+  aktiveAnsicht = "heute";
+  el("start-datum").value = "2027-01-01";
+  zeichnen();
+  window.scrollTo(0, 0);
 });
 
 el("timer-pause").addEventListener("click", timerPauseUmschalten);

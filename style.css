@@ -424,3 +424,201 @@ body.vollbild {
 .noch-runde {
   margin-bottom: 0;
 }
+
+/* ---------- Runde 3: Raster, Lebensmittel, Löschen ---------- */
+
+.klein {
+  font-size: 0.9rem;
+}
+
+.raster-summe {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--gruen);
+}
+
+/* 6 Spalten: Kästchen sind groß genug für den Daumen */
+.raster {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.tag-feld {
+  aspect-ratio: 1;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.tag-feld:disabled {
+  cursor: default;
+}
+
+.tag-feld:focus-visible {
+  outline: 3px solid #e0a43a;
+  outline-offset: 2px;
+}
+
+.voll {
+  background: var(--gruen);
+  color: #fff;
+}
+
+.halb {
+  background: linear-gradient(135deg, #7fb8a9 50%, var(--gruen-hell) 50%);
+  color: var(--text);
+}
+
+.leer {
+  background: #fff;
+  border-color: var(--rand);
+  color: var(--text-leise);
+}
+
+.zukunft {
+  background: #e6e3dc;
+  color: #8a918f;
+}
+
+.tag-feld.heute {
+  border-color: #e0a43a;
+  box-shadow: 0 0 0 2px #e0a43a;
+}
+
+.legende {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+
+.legende li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kaestchen {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid transparent;
+}
+
+.kaestchen.leer {
+  border-color: var(--rand);
+}
+
+.kaestchen.heute-rand {
+  background: #fff;
+  border-color: #e0a43a;
+}
+
+.zurueck {
+  margin: 0 0 16px;
+}
+
+/* Lebensmittel */
+input[type="search"] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+}
+
+.filter {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 8px;
+}
+
+.filter button {
+  flex: 1 1 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-leise);
+  background: #fff;
+  border: 2px solid var(--rand);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.filter button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--gruen);
+  border-color: var(--gruen);
+}
+
+.filter button[data-filter="gruen"][aria-pressed="true"] { background: #2e7d32; border-color: #2e7d32; }
+.filter button[data-filter="gelb"][aria-pressed="true"] { background: #b26a00; border-color: #b26a00; }
+.filter button[data-filter="rot"][aria-pressed="true"] { background: #b3261e; border-color: #b3261e; }
+
+.filter button:focus-visible,
+input[type="search"]:focus-visible {
+  outline: 3px solid #e0a43a;
+  outline-offset: 2px;
+}
+
+.lm-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lm-liste li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rand);
+}
+
+.ampel {
+  flex: 0 0 auto;
+  min-width: 70px;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  border-radius: 999px;
+}
+
+.ampel.gruen { background: #2e7d32; }
+.ampel.gelb { background: #b26a00; }
+.ampel.rot { background: #b3261e; }
+
+.lm-name {
+  display: block;
+  font-weight: 600;
+}
+
+.lm-grund {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-leise);
+}
+
+.knopf-gefahr {
+  color: var(--fehler);
+  border-color: var(--fehler);
+}

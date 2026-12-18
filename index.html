@@ -54,20 +54,62 @@
       <p class="hinweis">Diese App ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders. Bei Schmerzen während der Übungen aufhören.</p>
     </section>
 
-    <!-- Fortschritt (Runde 3) -->
+    <!-- Fortschritt: 60-Tage-Raster -->
     <section id="ansicht-fortschritt" class="ansicht" hidden>
       <div class="karte">
-        <h2>Fortschritt</h2>
-        <p class="info">Hier erscheint bald dein 60-Tage-Raster.</p>
+        <h2>Deine 60 Tage</h2>
+        <p id="raster-summe" class="raster-summe"></p>
+        <p id="raster-details" class="info"></p>
+        <div id="raster" class="raster" role="group" aria-label="60-Tage-Raster"></div>
+        <ul class="legende" aria-label="Legende">
+          <li><span class="kaestchen voll" aria-hidden="true"></span>beides geschafft</li>
+          <li><span class="kaestchen halb" aria-hidden="true"></span>eins geschafft</li>
+          <li><span class="kaestchen leer" aria-hidden="true"></span>nicht geschafft</li>
+          <li><span class="kaestchen zukunft" aria-hidden="true"></span>kommt noch</li>
+          <li><span class="kaestchen heute-rand" aria-hidden="true"></span>heute</li>
+        </ul>
+        <p class="info klein">Tippe auf einen vergangenen Tag, um etwas nachzutragen.</p>
       </div>
     </section>
 
-    <!-- Lebensmittel (Runde 3) -->
+    <!-- Einzelner Tag zum Nachtragen -->
+    <section id="ansicht-tag" class="ansicht" hidden>
+      <button type="button" id="tag-zurueck" class="knopf knopf-leise zurueck">← Zurück zum Raster</button>
+      <div class="karte tag-karte">
+        <p id="nachtrag-titel" class="tag-titel"></p>
+        <p id="nachtrag-datum" class="tag-untertitel"></p>
+      </div>
+      <div class="karte">
+        <h2>Ernährung</h2>
+        <ul id="nachtrag-checkliste" class="checkliste"></ul>
+        <p id="nachtrag-stand" class="stand"></p>
+      </div>
+      <div class="karte">
+        <h2>Morgenprogramm</h2>
+        <label class="hand-zeile">
+          <input type="checkbox" id="nachtrag-fitness">
+          <span>An diesem Tag erledigt</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Lebensmittel: Ampel-Liste -->
     <section id="ansicht-lebensmittel" class="ansicht" hidden>
       <div class="karte">
-        <h2>Lebensmittel</h2>
-        <p class="info">Hier erscheint bald die Ampel-Liste für Fructoseunverträglichkeit und Gastritis.</p>
+        <h2>Lebensmittel-Ampel</h2>
+        <p class="info">Bei Fructoseunverträglichkeit und Gastritis.</p>
+        <label class="feld" for="lm-suche">Suchen</label>
+        <input type="search" id="lm-suche" placeholder="z. B. Apfel" autocomplete="off">
+        <div class="filter" role="group" aria-label="Nach Farbe filtern">
+          <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
+          <button type="button" data-filter="gruen" aria-pressed="false">Grün</button>
+          <button type="button" data-filter="gelb" aria-pressed="false">Gelb</button>
+          <button type="button" data-filter="rot" aria-pressed="false">Rot</button>
+        </div>
+        <p id="lm-anzahl" class="info klein" aria-live="polite"></p>
+        <ul id="lm-liste" class="lm-liste"></ul>
       </div>
+      <p class="hinweis">Diese Liste ist nur eine Orientierung. Sie ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders.</p>
     </section>
 
     <!-- Einstellungen -->
@@ -91,6 +133,11 @@
         <p>Diese App ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders.</p>
         <p>Bei Schmerzen während der Übungen sofort aufhören.</p>
         <p>Deine Daten bleiben nur in diesem Browser auf diesem Gerät.</p>
+      </div>
+      <div class="karte">
+        <h2>Neu starten</h2>
+        <p class="info">Löscht alle Häkchen und das Startdatum.</p>
+        <button type="button" id="alles-loeschen" class="knopf knopf-gefahr">Alles löschen und neu starten</button>
       </div>
     </section>
   </main>
