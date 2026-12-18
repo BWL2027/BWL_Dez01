@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2f6f62">
   <title>Neujahresvorsätze 2027</title>
   <!-- ?v=… bei jeder Änderung erhöhen, damit Browser keine alte Datei aus dem Zwischenspeicher nehmen -->
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header class="kopf">
@@ -50,6 +50,13 @@
           <input type="checkbox" id="fitness-hand">
           <span>Heute per Hand als erledigt abhaken</span>
         </label>
+      </div>
+
+      <div class="karte">
+        <h2>Snack-Ideen fürs Büro</h2>
+        <p id="snack-info" class="info"></p>
+        <ul id="snack-liste-heute" class="snack-liste"></ul>
+        <p id="snack-morgen" class="snack-morgen" hidden></p>
       </div>
 
       <p class="hinweis">Diese App ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders. Bei Schmerzen während der Übungen aufhören.</p>
@@ -171,6 +178,11 @@
       <h2 class="timer-name">Geschafft!</h2>
       <p id="fertig-text" class="timer-anleitung"></p>
     </div>
+    <div class="karte">
+      <h2>Snack-Ideen fürs Büro</h2>
+      <p class="info">Schnell gemacht und gut mitzunehmen. Tippe auf eine Idee für Zutaten und Anleitung.</p>
+      <ul id="snack-liste-fertig" class="snack-liste"></ul>
+    </div>
     <div class="karte noch-runde">
       <h2 id="noch-titel">Lust auf eine zweite Runde?</h2>
       <p class="info">Nur wenn es sich gut anfühlt. Bei Schmerzen aufhören.</p>
@@ -189,6 +201,6 @@
 
   <p id="speicher-warnung" class="speicher-warnung" hidden>Achtung: Speichern im Browser klappt gerade nicht. Deine Häkchen gehen beim Schließen verloren.</p>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

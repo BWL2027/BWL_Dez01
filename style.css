@@ -622,3 +622,100 @@ input[type="search"]:focus-visible {
   color: var(--fehler);
   border-color: var(--fehler);
 }
+
+/* ---------- Snack-Ideen ---------- */
+
+.snack-liste {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.snack-liste li + li {
+  border-top: 1px solid var(--rand);
+}
+
+.snack-liste details {
+  padding: 4px 0;
+}
+
+.snack-liste summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.snack-liste summary::-webkit-details-marker {
+  display: none;
+}
+
+.snack-liste summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.3rem;
+  color: var(--gruen);
+}
+
+.snack-liste details[open] summary::after {
+  content: "–";
+}
+
+.snack-liste summary:focus-visible {
+  outline: 3px solid #e0a43a;
+  outline-offset: 2px;
+}
+
+.snack-name {
+  font-weight: 600;
+}
+
+.snack-zeit {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-leise);
+}
+
+.snack-abends {
+  color: #9a6a12;
+}
+
+.snack-text {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.snack-zutaten {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  color: var(--text-leise);
+}
+
+.snack-morgen {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  background: #fbf3e2;
+  border-radius: 10px;
+}
+
+.snack-morgen[hidden] {
+  display: none;
+}
+
+/* Fertig-Ansicht: Inhalt oben beginnen statt mittig, weil sie länger ist */
+.fertig .timer-mitte {
+  flex: 0 0 auto;
+  padding: 24px 0 16px;
+}
+
+.fertig .karte {
+  text-align: left;
+}
+
+.fertig .noch-runde {
+  margin-bottom: 0;
+}

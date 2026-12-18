@@ -1,6 +1,7 @@
-// Neujahresvorsätze 2027 – Runde 3
+// Neujahresvorsätze 2027
 // Startdatum, Heute-Ansicht, Ernährungs-Checkliste, Speichern im Browser,
-// Morgenprogramm mit Timer und Ton, 60-Tage-Raster, Lebensmittel-Ampel.
+// Morgenprogramm mit Timer und Ton, 60-Tage-Raster, Lebensmittel-Ampel,
+// Snack-Ideen fürs Büro.
 
 "use strict";
 
@@ -112,6 +113,73 @@ const LEBENSMITTEL = [
 ];
 
 const AMPEL_TEXT = { gruen: "Gut", gelb: "Testen", rot: "Meiden" };
+
+// ---------- Snack-Ideen fürs Büro ----------
+// Nur Zutaten aus der grünen Ampel-Liste (Namen genau wie dort),
+// dazu höchstens Wasser, eine Prise Salz oder etwas mildes Öl.
+// abends: true = braucht Vorbereitung am Vorabend.
+// Reihenfolge abwechselnd (morgens / abends), damit jeder Tag eine Mischung bekommt.
+
+const SNACKS = [
+  { name: "Overnight-Oats mit Joghurt", minuten: 3, abends: true,
+    zutaten: ["Haferflocken", "Naturjoghurt"],
+    anleitung: "Abends 4 EL Haferflocken mit 150 g Naturjoghurt und einem Schuss Wasser im Schraubglas verrühren und in den Kühlschrank stellen. Morgens Deckel drauf und mitnehmen." },
+  { name: "Eier mit Gurkensticks", minuten: 10, abends: false,
+    zutaten: ["Ei (gekocht)", "Gurke"],
+    anleitung: "Eier 9 Minuten kochen, während du dich fertig machst. Gurke in Sticks schneiden. Mit einer Prise Salz in eine Dose." },
+  { name: "Milder Kartoffelsalat", minuten: 5, abends: true,
+    zutaten: ["Kartoffeln (gekocht)", "Gurke", "Naturjoghurt"],
+    anleitung: "Kartoffeln am Abend kochen. Morgens würfeln, Gurkenwürfel dazu und mit Naturjoghurt und einer Prise Salz mischen." },
+  { name: "Gurken-Joghurt-Dip", minuten: 5, abends: false,
+    zutaten: ["Gurke", "Naturjoghurt"],
+    anleitung: "Gurke in Sticks schneiden. Naturjoghurt mit einer Prise Salz in ein kleines Glas füllen und zum Dippen mitnehmen." },
+  { name: "Reis-Box mit Hähnchen und Zucchini", minuten: 5, abends: true,
+    zutaten: ["Reis", "Hähnchen, Pute", "Zucchini"],
+    anleitung: "Reis und Hähnchen am Abend garen. Morgens Zucchinischeiben 3 Minuten in wenig Wasser dünsten und alles in eine Dose geben. Kalt oder im Büro warm essen." },
+  { name: "Porridge im Thermobecher", minuten: 5, abends: false,
+    zutaten: ["Haferflocken"],
+    anleitung: "40 g Haferflocken mit 250 ml Wasser und einer Prise Salz 3 Minuten köcheln. Heiß in einen Thermobecher füllen, dann bleibt es bis zum Vormittag warm." },
+  { name: "Hirse-Gurken-Salat", minuten: 5, abends: true,
+    zutaten: ["Hirse", "Gurke"],
+    anleitung: "Hirse am Abend kochen (etwa 10 Minuten). Morgens mit Gurkenwürfeln, einem Teelöffel mildem Öl und einer Prise Salz mischen." },
+  { name: "Eiersalat mit Joghurt", minuten: 10, abends: false,
+    zutaten: ["Ei (gekocht)", "Naturjoghurt", "Gurke"],
+    anleitung: "Eier 9 Minuten kochen, abschrecken und klein schneiden. Mit Naturjoghurt, Gurkenwürfeln und einer Prise Salz mischen." },
+  { name: "Kürbis-Kartoffel-Stampf im Glas", minuten: 3, abends: true,
+    zutaten: ["Kürbis", "Kartoffeln (gekocht)"],
+    anleitung: "Kürbis und Kartoffeln am Abend weich kochen und stampfen. Morgens ins Glas füllen und im Büro warm machen oder kalt essen." },
+  { name: "Gedünstete Gemüsesticks mit Dip", minuten: 8, abends: false,
+    zutaten: ["Karotte (gegart)", "Zucchini", "Naturjoghurt"],
+    anleitung: "Karotte und Zucchini in Sticks schneiden und 5 Minuten in wenig Wasser garen. Kurz abkühlen lassen. Naturjoghurt als Dip dazu." },
+  { name: "Fisch mit Reis", minuten: 3, abends: true,
+    zutaten: ["Fisch (gedünstet)", "Reis"],
+    anleitung: "Fisch und Reis am Abend garen. Morgens in eine gut schließende Dose geben, gekühlt mitnehmen und im Büro warm machen." },
+  { name: "Puten-Gurken-Röllchen", minuten: 3, abends: false,
+    zutaten: ["Hähnchen, Pute", "Gurke"],
+    anleitung: "Dünne Scheiben gegarte Putenbrust ohne scharfe Gewürze um Gurkensticks wickeln und in eine Dose legen." },
+  { name: "Pastinaken-Karotten-Suppe", minuten: 3, abends: true,
+    zutaten: ["Pastinake", "Karotte (gegart)"],
+    anleitung: "Pastinake und Karotte am Abend in Wasser weich kochen und pürieren, mit einer Prise Salz abschmecken. Morgens erhitzen und in den Thermobecher füllen." },
+  { name: "Joghurt-Hafer-Becher", minuten: 2, abends: false,
+    zutaten: ["Naturjoghurt", "Haferflocken"],
+    anleitung: "150 g Naturjoghurt in einen Becher mit Deckel füllen, 3 EL Haferflocken darüberstreuen. Bis zur Pause werden die Flocken schön weich." },
+  { name: "Fenchel-Reis-Salat", minuten: 5, abends: true,
+    zutaten: ["Reis", "Fenchel (gegart)", "Gurke"],
+    anleitung: "Reis und Fenchel am Abend garen. Morgens mit Gurkenwürfeln, einem Teelöffel mildem Öl und einer Prise Salz mischen." },
+];
+
+const SNACKS_MORGENS = SNACKS.filter((s) => !s.abends);
+const SNACKS_ABENDS = SNACKS.filter((s) => s.abends);
+const SNACKS_PRO_TAG = 4; // jeden Tag 2 schnelle für morgens + 2 zum Vorbereiten
+
+// Jeden Tag andere Ideen. Über die Tage kommen alle der Reihe nach dran.
+function snacksFuerTag(nr) {
+  const schritt = (Math.max(nr, 1) - 1) * 2;
+  const auswahl = [];
+  for (let i = 0; i < 2; i++) auswahl.push(SNACKS_MORGENS[(schritt + i) % SNACKS_MORGENS.length]);
+  for (let i = 0; i < 2; i++) auswahl.push(SNACKS_ABENDS[(schritt + i) % SNACKS_ABENDS.length]);
+  return auswahl;
+}
 
 // Zweite Runde mit anderen Übungen: immer 5 Minuten
 const EXTRA_PLAN = ["hueftkreisen", "rumpfdrehung", "kniehub", "beinpendeln", "seittippen"];
@@ -320,6 +388,57 @@ function zeichneHeute() {
 
   zeichneCheckliste(datum, darfAbhaken);
   zeichneFitness(datum, nr);
+  zeichneSnacksHeute(nr);
+}
+
+// ---------- Snack-Ideen anzeigen ----------
+
+function zeichneSnackListe(listeId, nr) {
+  const liste = el(listeId);
+  liste.textContent = "";
+  for (const s of snacksFuerTag(nr)) {
+    const li = document.createElement("li");
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const kopf = document.createElement("span");
+    const name = document.createElement("span");
+    name.className = "snack-name";
+    name.textContent = s.name;
+    const zeit = document.createElement("span");
+    zeit.className = s.abends ? "snack-zeit snack-abends" : "snack-zeit";
+    zeit.textContent = s.abends
+      ? `${s.minuten}\u00a0Min. am Morgen · am Vorabend vorbereiten`
+      : `${s.minuten}\u00a0Min. · schnell am Morgen`;
+    kopf.append(name, zeit);
+    summary.append(kopf);
+
+    const zutaten = document.createElement("p");
+    zutaten.className = "snack-zutaten";
+    zutaten.textContent = `Zutaten: ${s.zutaten.join(" · ")}`;
+    const text = document.createElement("p");
+    text.className = "snack-text";
+    text.textContent = s.anleitung;
+
+    details.append(summary, zutaten, text);
+    li.append(details);
+    liste.append(li);
+  }
+}
+
+function zeichneSnacksHeute(nr) {
+  el("snack-info").textContent =
+    nr < 1
+      ? `Ab dem Start bekommst du jeden Tag ${SNACKS_PRO_TAG} neue Ideen aus den grünen Lebensmitteln. Hier schon die vom ersten Tag.`
+      : `Heute ${SNACKS_PRO_TAG} Ideen aus den grünen Lebensmitteln. Tippe auf eine Idee für Zutaten und Anleitung.`;
+  zeichneSnackListe("snack-liste-heute", nr);
+
+  // Was muss heute Abend für morgen vorbereitet werden?
+  const morgen = el("snack-morgen");
+  const vorbereiten = nr + 1 >= 1 ? snacksFuerTag(nr + 1).filter((s) => s.abends) : [];
+  morgen.hidden = vorbereiten.length === 0;
+  morgen.textContent = vorbereiten.length
+    ? `Heute Abend für morgen vorbereiten: ${vorbereiten.map((s) => s.name).join(", ")}.`
+    : "";
 }
 
 function zeichneFitness(datum, nr) {
@@ -741,6 +860,7 @@ function timerFertig() {
   el("noch-wiederholen").textContent = `Heutige Übungen wiederholen (${minutenHeute}\u00a0Min.)`;
   el("noch-extra").textContent = `Andere Übungen machen (${minutenFuerPlan(EXTRA_PLAN)}\u00a0Min.)`;
   naechsteRunde = runde + 1;
+  zeichneSnackListe("snack-liste-fertig", nr);
 
   document.body.classList.add("vollbild");
   el("fertig").hidden = false;

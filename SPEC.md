@@ -104,13 +104,24 @@ Die App zeigt jeden Tag, was zu tun ist, und macht den Fortschritt über die 60 
 **S4: Daten zurücksetzen**
 - In den Einstellungen gibt es „Alles löschen und neu starten“. Vorher fragt die App nach.
 
+**S6: Snack-Ideen fürs Büro**
+- 15 Snack-Ideen, die schnell zubereitet sind und sich gut ins Büro mitnehmen lassen.
+- Sie verwenden **nur Lebensmittel aus der grünen Ampel-Liste** (S2), dazu höchstens Wasser, eine Prise Salz oder etwas mildes Öl.
+- Jeden Tag gibt es **4 Vorschläge**:
+  - **2 schnell am Morgen**, höchstens 10 Minuten
+  - **2 zum Vorbereiten am Vorabend**, am Morgen höchstens 5 Minuten
+- Die Vorschläge wechseln täglich. In den 60 Tagen kommen alle Ideen dran.
+- Jede Idee zeigt Name, Zeit, Zutaten und eine kurze Anleitung in 1–2 Sätzen. Zutaten und Anleitung klappen erst beim Antippen auf.
+- Zu sehen sind die Ideen **nach den Übungen** auf dem „Geschafft!“-Bildschirm und in der Heute-Ansicht.
+- In der Heute-Ansicht steht zusätzlich: „Heute Abend für morgen vorbereiten: …“
+
 ### Bewusst nicht
 
 - Kein Konto, keine Anmeldung, kein Server, keine Synchronisation zwischen Geräten
 - Kein Kalorienzählen, kein Gewicht, keine Nährwerte
 - Kein Essens-Tagebuch, man trägt keine Mahlzeiten ein
 - Keine eigenen Gewohnheiten oder Übungen anlegen, die Listen sind fest
-- Keine Rezepte, keine Videos, keine Bilder von Übungen
+- Keine ausführlichen Rezepte (nur kurze Snack-Ideen, siehe S6), keine Videos, keine Bilder von Übungen
 - Keine Erinnerungen oder Push-Nachrichten
 - Keine mehreren Nutzer oder Profile
 - Keine medizinische Diagnose oder Beratung
@@ -168,6 +179,7 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 | 1 | Grundgerüst, untere Leiste, Startdatum (M1), Heute-Ansicht (M4), Ernährungs-Checkliste (M2), Speichern (M5), Hinweis (M6) | den Start wählen und jeden Tag die Ernährung abhaken |
 | 2 | Fitness-Programm mit Timer (M3), Ton (S3), zweite Runde (S5) | morgens das Programm mit Timer machen |
 | 3 | 60-Tage-Raster (S1), Ampel-Liste (S2), Daten löschen (S4), Feinschliff | den Fortschritt sehen und Lebensmittel nachschlagen |
+| 4 | Snack-Ideen fürs Büro (S6) | jeden Morgen Snack-Ideen fürs Büro bekommen |
 
 **Grenzen**
 - Die Daten liegen nur in **diesem** Browser auf **diesem** Handy. Löscht man die Browserdaten oder wechselt das Handy, sind sie weg.
@@ -200,6 +212,14 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 - [ ] Die Ampel-Liste zeigt etwa 40 Lebensmittel mit Farbe und Grund.
 - [ ] Die Suche filtert beim Tippen, die Farb-Knöpfe filtern richtig.
 - [ ] „Alles löschen“ fragt nach und startet danach neu.
+
+**Nach Runde 4**
+- [ ] Alle Zutaten der Snack-Ideen stehen in der grünen Ampel-Liste.
+- [ ] Jeden Tag erscheinen 4 verschiedene Ideen, davon 2 schnell am Morgen und 2 zum Vorbereiten am Vorabend.
+- [ ] Die Ideen wechseln täglich, und in 60 Tagen kommt jede Idee mindestens einmal dran.
+- [ ] Die Ideen stehen nach den Übungen auf dem „Geschafft!“-Bildschirm und in der Heute-Ansicht.
+- [ ] Antippen klappt Zutaten und Anleitung auf.
+- [ ] In der Heute-Ansicht steht, was heute Abend für morgen vorzubereiten ist.
 
 **Immer**
 - [ ] Es werden keine Dateien oder Schriften aus dem Internet geladen.
