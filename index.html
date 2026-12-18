@@ -42,8 +42,13 @@
 
       <div class="karte">
         <h2>Morgenprogramm</h2>
-        <p class="info">Leichte Übungen mit Timer. Kommt bald.</p>
-        <button type="button" class="knopf" disabled>Morgenprogramm starten</button>
+        <p id="fitness-info" class="info"></p>
+        <p id="fitness-stand" class="stand"></p>
+        <button type="button" id="fitness-start" class="knopf knopf-haupt">Morgenprogramm starten</button>
+        <label id="fitness-hand-zeile" class="hand-zeile">
+          <input type="checkbox" id="fitness-hand">
+          <span>Heute per Hand als erledigt abhaken</span>
+        </label>
       </div>
 
       <p class="hinweis">Diese App ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders. Bei Schmerzen während der Übungen aufhören.</p>
@@ -75,6 +80,13 @@
         <p id="einst-meldung" class="meldung" hidden></p>
       </div>
       <div class="karte">
+        <h2>Timer</h2>
+        <label class="hand-zeile">
+          <input type="checkbox" id="einst-ton">
+          <span>Ton beim Wechsel der Übung</span>
+        </label>
+      </div>
+      <div class="karte">
         <h2>Wichtiger Hinweis</h2>
         <p>Diese App ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders.</p>
         <p>Bei Schmerzen während der Übungen sofort aufhören.</p>
@@ -82,6 +94,43 @@
       </div>
     </section>
   </main>
+
+  <!-- Timer für das Morgenprogramm: füllt den ganzen Bildschirm -->
+  <section id="timer" class="timer" hidden aria-live="polite">
+    <div class="timer-oben">
+      <span id="timer-schritt"></span>
+      <span id="timer-gesamt"></span>
+    </div>
+    <div class="timer-mitte">
+      <p id="timer-art" class="timer-art"></p>
+      <h2 id="timer-name" class="timer-name"></h2>
+      <p id="timer-anleitung" class="timer-anleitung"></p>
+      <p id="timer-zahl" class="timer-zahl" aria-live="off"></p>
+      <div class="timer-balken"><div id="timer-balken-fuellung"></div></div>
+      <p id="timer-naechste" class="timer-naechste"></p>
+    </div>
+    <div class="timer-knoepfe">
+      <button type="button" id="timer-pause" class="knopf knopf-haupt">Pause</button>
+      <button type="button" id="timer-weiter" class="knopf">Überspringen</button>
+      <button type="button" id="timer-abbrechen" class="knopf knopf-leise">Abbrechen</button>
+    </div>
+  </section>
+
+  <!-- Fertig-Ansicht nach dem Programm -->
+  <section id="fertig" class="timer fertig" hidden>
+    <div class="timer-mitte">
+      <p class="fertig-zeichen" aria-hidden="true">✓</p>
+      <h2 class="timer-name">Geschafft!</h2>
+      <p id="fertig-text" class="timer-anleitung"></p>
+    </div>
+    <div class="karte noch-runde">
+      <h2 id="noch-titel">Lust auf eine zweite Runde?</h2>
+      <p class="info">Nur wenn es sich gut anfühlt. Bei Schmerzen aufhören.</p>
+      <button type="button" id="noch-wiederholen" class="knopf knopf-haupt"></button>
+      <button type="button" id="noch-extra" class="knopf"></button>
+      <button type="button" id="fertig-zurueck" class="knopf knopf-leise">Nein, fertig für heute</button>
+    </div>
+  </section>
 
   <nav id="leiste" class="leiste" hidden>
     <button type="button" data-ansicht="heute">Heute</button>

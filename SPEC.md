@@ -46,7 +46,8 @@ Die App zeigt jeden Tag, was zu tun ist, und macht den Fortschritt über die 60 
   - Tag 1–20: **5 Minuten** (5 Übungen)
   - Tag 21–40: **10 Minuten** (10 Übungen)
   - Tag 41–60: **15 Minuten** (15 Übungen, einige davon wiederholt)
-- Jede Übung dauert 45 Sekunden, danach kommen 15 Sekunden Pause.
+- Vor jeder Übung kommen 15 Sekunden Pause zum Bereitmachen. Dabei zeigt die App schon die nächste Übung. Danach dauert die Übung 45 Sekunden. Das ergibt 1 Minute pro Übung.
+- Solange der Timer läuft, bleibt der Bildschirm an, wenn der Browser das kann.
 - Der Timer zeigt den Namen der Übung, eine kurze Anleitung in einem Satz, einen großen Countdown und die nächste Übung.
 - Man kann pausieren, eine Übung überspringen und das Programm abbrechen.
 - **Fitness-Tag geschafft** heißt: das Programm ist bis zum Ende durchgelaufen. Übersprungene Übungen zählen trotzdem.
@@ -90,6 +91,15 @@ Die App zeigt jeden Tag, was zu tun ist, und macht den Fortschritt über die 60 
 
 **S3: Ton beim Timer**
 - Ein kurzer Piepton beim Wechsel der Übung. Man kann ihn abschalten.
+
+**S5: Zweite Runde**
+- Nach dem Morgenprogramm fragt die App: „Lust auf eine zweite Runde?“ Dazu steht der Hinweis „Nur wenn es sich gut anfühlt. Bei Schmerzen aufhören.“
+- Auswahl:
+  - **Heutige Übungen wiederholen** (gleiche Dauer wie heute)
+  - **Andere Übungen machen**: 5 Minuten mit 5 Extra-Übungen, die nicht im normalen Plan vorkommen
+  - **Nein, fertig für heute**
+- Nach jeder weiteren Runde fragt die App: „Noch eine Runde?“
+- Weitere Runden werden nicht extra gespeichert. Der Fitness-Tag ist schon mit der ersten Runde geschafft.
 
 **S4: Daten zurücksetzen**
 - In den Einstellungen gibt es „Alles löschen und neu starten“. Vorher fragt die App nach.
@@ -147,7 +157,7 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 **Technik**
 - Nur **HTML, CSS und JavaScript**, ohne externe Bibliotheken und ohne Build-Schritt.
 - Dateien: `index.html`, `style.css`, `app.js`. Die jetzige Test-Seite „Hallo“ wird ersetzt.
-- Speichern mit `localStorage`, Ton mit der Web Audio API, die im Browser eingebaut ist.
+- Speichern mit `localStorage`, Ton mit der Web Audio API, Bildschirm anlassen mit der Wake Lock API. Beides ist im Browser eingebaut.
 - Die App läuft durch Öffnen der `index.html` im Browser, auch ohne Internet.
 - Es stehen keine Passwörter oder Schlüssel in den Dateien.
 
@@ -156,12 +166,12 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 | Runde | Inhalt | Danach kann man … |
 |---|---|---|
 | 1 | Grundgerüst, untere Leiste, Startdatum (M1), Heute-Ansicht (M4), Ernährungs-Checkliste (M2), Speichern (M5), Hinweis (M6) | den Start wählen und jeden Tag die Ernährung abhaken |
-| 2 | Fitness-Programm mit Timer (M3), Ton (S3) | morgens das Programm mit Timer machen |
+| 2 | Fitness-Programm mit Timer (M3), Ton (S3), zweite Runde (S5) | morgens das Programm mit Timer machen |
 | 3 | 60-Tage-Raster (S1), Ampel-Liste (S2), Daten löschen (S4), Feinschliff | den Fortschritt sehen und Lebensmittel nachschlagen |
 
 **Grenzen**
 - Die Daten liegen nur in **diesem** Browser auf **diesem** Handy. Löscht man die Browserdaten oder wechselt das Handy, sind sie weg.
-- Der Timer läuft nur, solange die Seite offen ist. Ist der Bildschirm gesperrt, kann er stehen bleiben.
+- Der Timer läuft nur, solange die Seite offen ist. Nicht jeder Browser kann den Bildschirm anlassen. Wird der Bildschirm doch gesperrt, kann der Timer stehen bleiben. Beim Entsperren springt er auf die richtige Stelle.
 - Die Ampel-Liste ist eine allgemeine Orientierung und keine geprüfte medizinische Quelle. Jeder Mensch verträgt Lebensmittel anders.
 - Die App entscheidet den „heutigen Tag“ nach der Uhrzeit des Handys.
 
@@ -177,10 +187,11 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 
 **Nach Runde 2**
 - [ ] Der Knopf zeigt die richtige Dauer: Tag 1–20 sind 5 Min., Tag 21–40 sind 10 Min., Tag 41–60 sind 15 Min.
-- [ ] Der Timer zählt 45 Sekunden Übung und 15 Sekunden Pause und wechselt von selbst zur nächsten Übung.
+- [ ] Der Timer zählt 15 Sekunden Pause und 45 Sekunden Übung und wechselt von selbst zur nächsten Übung.
 - [ ] Pause, Überspringen und Abbrechen funktionieren.
 - [ ] Nach der letzten Übung ist der Fitness-Tag als geschafft gespeichert.
 - [ ] Der Ton lässt sich ein- und ausschalten.
+- [ ] Nach dem Programm erscheint die Frage nach einer zweiten Runde. Wiederholen, andere Übungen und „Nein“ funktionieren.
 
 **Nach Runde 3**
 - [ ] Das Raster zeigt 60 Kästchen mit den Zuständen voll, halb, leer, grau und heute, so wie in S1 beschrieben.
