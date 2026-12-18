@@ -1,0 +1,271 @@
+/* Neujahresvorsätze 2027: ruhige Farben, für das Handy gebaut */
+
+:root {
+  --gruen: #2f6f62;
+  --gruen-hell: #e3f0ec;
+  --hintergrund: #f6f4ef;
+  --karte: #ffffff;
+  --text: #24302d;
+  --text-leise: #5f6b68;
+  --rand: #dcd8cf;
+  --fehler: #a33a2c;
+  --leiste-hoehe: 64px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--hintergrund);
+  padding-bottom: calc(var(--leiste-hoehe) + 16px);
+  overflow-x: hidden;
+}
+
+.kopf {
+  background: var(--gruen);
+  color: #fff;
+  padding: 14px 16px;
+  text-align: center;
+}
+
+.kopf h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.ansicht[hidden] {
+  display: none;
+}
+
+.karte {
+  background: var(--karte);
+  border: 1px solid var(--rand);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.karte h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.karte p {
+  margin: 0 0 8px;
+}
+
+.info {
+  color: var(--text-leise);
+}
+
+/* Tag-Anzeige */
+.tag-karte {
+  background: var(--gruen-hell);
+  border-color: transparent;
+  text-align: center;
+}
+
+.tag-titel {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--gruen);
+  margin: 0;
+}
+
+.tag-untertitel {
+  color: var(--text-leise);
+  margin: 4px 0 0;
+}
+
+/* Checkliste */
+.checkliste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.checkliste li + li {
+  border-top: 1px solid var(--rand);
+}
+
+.checkliste label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.checkliste input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--gruen);
+  cursor: pointer;
+}
+
+.checkliste input:disabled,
+.checkliste input:disabled + span {
+  cursor: default;
+}
+
+.checkliste input:checked + span {
+  color: var(--text-leise);
+  text-decoration: line-through;
+}
+
+.stand {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.stand.geschafft {
+  color: var(--gruen);
+}
+
+/* Formular */
+.feld {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: 600;
+}
+
+input[type="date"] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--rand);
+  border-radius: 10px;
+}
+
+/* Knöpfe */
+.knopf {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--gruen);
+  background: #fff;
+  border: 2px solid var(--gruen);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.knopf-haupt {
+  color: #fff;
+  background: var(--gruen);
+}
+
+.knopf:disabled {
+  color: var(--text-leise);
+  border-color: var(--rand);
+  background: var(--hintergrund);
+  cursor: not-allowed;
+}
+
+.knopf:focus-visible,
+.leiste button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #e0a43a;
+  outline-offset: 2px;
+}
+
+.fehler {
+  color: var(--fehler);
+  margin-top: 8px;
+}
+
+.meldung {
+  color: var(--gruen);
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+/* Gesundheits-Hinweis */
+.hinweis {
+  font-size: 0.9rem;
+  color: var(--text-leise);
+  padding: 0 4px;
+}
+
+/* Untere Leiste */
+.leiste {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--leiste-hoehe);
+  display: flex;
+  background: #fff;
+  border-top: 1px solid var(--rand);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.leiste[hidden] {
+  display: none;
+}
+
+.leiste button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--text-leise);
+  background: none;
+  border: none;
+  border-top: 3px solid transparent;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leiste button.aktiv {
+  color: var(--gruen);
+  font-weight: 700;
+  border-top-color: var(--gruen);
+}
+
+.speicher-warnung {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--leiste-hoehe) + 8px);
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  color: #fff;
+  background: var(--fehler);
+  border-radius: 10px;
+}
+
+.speicher-warnung[hidden] {
+  display: none;
+}

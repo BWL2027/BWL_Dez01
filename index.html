@@ -3,9 +3,95 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hallo</title>
+  <meta name="theme-color" content="#2f6f62">
+  <title>Neujahresvorsätze 2027</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Hallo</h1>
+  <header class="kopf">
+    <h1>Neujahresvorsätze 2027</h1>
+  </header>
+
+  <main>
+    <!-- Erster Start: Startdatum wählen -->
+    <section id="ansicht-start" class="ansicht" hidden>
+      <div class="karte">
+        <h2>Willkommen!</h2>
+        <p>60 Tage für zwei Vorsätze: gesünder essen und morgens fit werden.</p>
+        <label class="feld" for="start-datum">Wann startest du?</label>
+        <input type="date" id="start-datum" value="2027-01-01">
+        <button type="button" id="start-knopf" class="knopf knopf-haupt">Los geht's</button>
+        <p id="start-fehler" class="fehler" hidden>Bitte wähle ein gültiges Datum.</p>
+      </div>
+      <p class="hinweis">Diese App ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders.</p>
+    </section>
+
+    <!-- Heute -->
+    <section id="ansicht-heute" class="ansicht" hidden>
+      <div class="karte tag-karte">
+        <p id="tag-titel" class="tag-titel"></p>
+        <p id="tag-untertitel" class="tag-untertitel"></p>
+      </div>
+
+      <div class="karte">
+        <h2>Ernährung</h2>
+        <p id="ernaehrung-info" class="info"></p>
+        <ul id="checkliste" class="checkliste"></ul>
+        <p id="ernaehrung-stand" class="stand"></p>
+      </div>
+
+      <div class="karte">
+        <h2>Morgenprogramm</h2>
+        <p class="info">Leichte Übungen mit Timer. Kommt bald.</p>
+        <button type="button" class="knopf" disabled>Morgenprogramm starten</button>
+      </div>
+
+      <p class="hinweis">Diese App ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders. Bei Schmerzen während der Übungen aufhören.</p>
+    </section>
+
+    <!-- Fortschritt (Runde 3) -->
+    <section id="ansicht-fortschritt" class="ansicht" hidden>
+      <div class="karte">
+        <h2>Fortschritt</h2>
+        <p class="info">Hier erscheint bald dein 60-Tage-Raster.</p>
+      </div>
+    </section>
+
+    <!-- Lebensmittel (Runde 3) -->
+    <section id="ansicht-lebensmittel" class="ansicht" hidden>
+      <div class="karte">
+        <h2>Lebensmittel</h2>
+        <p class="info">Hier erscheint bald die Ampel-Liste für Fructoseunverträglichkeit und Gastritis.</p>
+      </div>
+    </section>
+
+    <!-- Einstellungen -->
+    <section id="ansicht-einstellungen" class="ansicht" hidden>
+      <div class="karte">
+        <h2>Startdatum</h2>
+        <label class="feld" for="einst-datum">Deine 60 Tage beginnen am:</label>
+        <input type="date" id="einst-datum">
+        <button type="button" id="einst-speichern" class="knopf knopf-haupt">Speichern</button>
+        <p id="einst-meldung" class="meldung" hidden></p>
+      </div>
+      <div class="karte">
+        <h2>Wichtiger Hinweis</h2>
+        <p>Diese App ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders.</p>
+        <p>Bei Schmerzen während der Übungen sofort aufhören.</p>
+        <p>Deine Daten bleiben nur in diesem Browser auf diesem Gerät.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="leiste" class="leiste" hidden>
+    <button type="button" data-ansicht="heute">Heute</button>
+    <button type="button" data-ansicht="fortschritt">Fortschritt</button>
+    <button type="button" data-ansicht="lebensmittel">Lebensmittel</button>
+    <button type="button" data-ansicht="einstellungen">Einstellungen</button>
+  </nav>
+
+  <p id="speicher-warnung" class="speicher-warnung" hidden>Achtung: Speichern im Browser klappt gerade nicht. Deine Häkchen gehen beim Schließen verloren.</p>
+
+  <script src="app.js"></script>
 </body>
 </html>
