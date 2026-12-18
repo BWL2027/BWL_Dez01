@@ -128,10 +128,6 @@ main {
   cursor: default;
 }
 
-.checkliste input:checked + span {
-  color: var(--text-leise);
-  text-decoration: line-through;
-}
 
 .stand {
   margin-top: 8px;
@@ -718,4 +714,98 @@ input[type="search"]:focus-visible {
 
 .fertig .noch-runde {
   margin-bottom: 0;
+}
+
+/* ---------- Uhrzeiten, Zahlen, Verlauf ---------- */
+
+.punkt-text {
+  display: block;
+}
+
+.punkt-zeit {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+
+.checkliste input:checked + span .punkt-text {
+  color: var(--text-leise);
+  text-decoration: line-through;
+}
+
+.einheiten-liste {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 0.9rem;
+  color: var(--text-leise);
+}
+
+.statistik {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.statistik dt {
+  color: var(--text-leise);
+}
+
+.statistik dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.verlauf {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.verlauf[hidden] {
+  display: none;
+}
+
+.verlauf th {
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+  font-weight: 600;
+  padding: 4px 6px 6px 0;
+  border-bottom: 2px solid var(--rand);
+}
+
+.verlauf td {
+  vertical-align: top;
+  padding: 8px 6px 8px 0;
+  border-bottom: 1px solid var(--rand);
+}
+
+.verlauf small {
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+
+.verlauf .voll-zeile td:first-child {
+  box-shadow: inset 4px 0 0 var(--gruen);
+  padding-left: 10px;
+}
+
+/* ---------- Lebensmittel und Getränke ---------- */
+
+.lm-gruppe h3 {
+  margin: 16px 0 4px;
+  font-size: 1.05rem;
+}
+
+.lm-gruppe[hidden] {
+  display: none;
+}
+
+.lm-zahl {
+  font-weight: 400;
+  color: var(--text-leise);
 }

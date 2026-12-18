@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2f6f62">
   <title>Neujahresvorsätze 2027</title>
   <!-- ?v=… bei jeder Änderung erhöhen, damit Browser keine alte Datei aus dem Zwischenspeicher nehmen -->
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <header class="kopf">
@@ -78,6 +78,22 @@
         </ul>
         <p class="info klein">Tippe auf einen vergangenen Tag, um etwas nachzutragen.</p>
       </div>
+
+      <div class="karte">
+        <h2>Deine Zahlen</h2>
+        <dl id="statistik" class="statistik"></dl>
+      </div>
+
+      <div class="karte">
+        <h2>Verlauf</h2>
+        <p id="verlauf-leer" class="info" hidden>Ab dem Start erscheinen hier deine Tage mit Uhrzeiten.</p>
+        <table id="verlauf" class="verlauf">
+          <thead>
+            <tr><th scope="col">Tag</th><th scope="col">Ernährung</th><th scope="col">Morgenprogramm</th></tr>
+          </thead>
+          <tbody id="verlauf-zeilen"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- Einzelner Tag zum Nachtragen -->
@@ -98,6 +114,8 @@
           <input type="checkbox" id="nachtrag-fitness">
           <span>An diesem Tag erledigt</span>
         </label>
+        <p id="nachtrag-fitness-zeit" class="punkt-zeit"></p>
+        <ul id="nachtrag-einheiten" class="einheiten-liste"></ul>
       </div>
     </section>
 
@@ -115,7 +133,14 @@
           <button type="button" data-filter="rot" aria-pressed="false">Rot</button>
         </div>
         <p id="lm-anzahl" class="info klein" aria-live="polite"></p>
-        <ul id="lm-liste" class="lm-liste"></ul>
+        <div id="lm-gruppe-essen" class="lm-gruppe">
+          <h3>Lebensmittel <span id="lm-zahl-essen" class="lm-zahl"></span></h3>
+          <ul id="lm-liste-essen" class="lm-liste"></ul>
+        </div>
+        <div id="lm-gruppe-getraenk" class="lm-gruppe">
+          <h3>Getränke <span id="lm-zahl-getraenk" class="lm-zahl"></span></h3>
+          <ul id="lm-liste-getraenk" class="lm-liste"></ul>
+        </div>
       </div>
       <p class="hinweis">Diese Liste ist nur eine Orientierung. Sie ersetzt keine ärztliche oder ernährungsmedizinische Beratung. Verträglichkeit ist bei jedem anders.</p>
     </section>
@@ -201,6 +226,6 @@
 
   <p id="speicher-warnung" class="speicher-warnung" hidden>Achtung: Speichern im Browser klappt gerade nicht. Deine Häkchen gehen beim Schließen verloren.</p>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

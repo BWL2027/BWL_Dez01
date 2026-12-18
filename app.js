@@ -52,6 +52,7 @@ const PLAENE = [
 // ---------- Lebensmittel-Ampel ----------
 // Allgemeine Orientierung bei Fructoseunverträglichkeit und Gastritis.
 // Keine medizinische Quelle – Verträglichkeit ist bei jedem anders.
+// art: "getraenk" für Getränke, sonst ist es ein Lebensmittel.
 
 const LEBENSMITTEL = [
   // Grün: meist gut verträglich
@@ -70,9 +71,9 @@ const LEBENSMITTEL = [
   { name: "Fisch (gedünstet)", farbe: "gruen", grund: "Mager und leicht verdaulich" },
   { name: "Ei (gekocht)", farbe: "gruen", grund: "Kein Fruchtzucker, gut verträglich" },
   { name: "Naturjoghurt", farbe: "gruen", grund: "Mild, ohne Zucker und Frucht wählen" },
-  { name: "Kamillentee", farbe: "gruen", grund: "Beruhigt den Magen" },
-  { name: "Fencheltee", farbe: "gruen", grund: "Mild für den Magen" },
-  { name: "Stilles Wasser", farbe: "gruen", grund: "Ohne Kohlensäure schonend" },
+  { name: "Kamillentee", art: "getraenk", farbe: "gruen", grund: "Beruhigt den Magen" },
+  { name: "Fencheltee", art: "getraenk", farbe: "gruen", grund: "Mild für den Magen" },
+  { name: "Stilles Wasser", art: "getraenk", farbe: "gruen", grund: "Ohne Kohlensäure schonend" },
 
   // Gelb: in kleinen Mengen testen
   { name: "Banane", farbe: "gelb", grund: "Wenig Fruchtzucker, kleine Portion testen" },
@@ -86,7 +87,9 @@ const LEBENSMITTEL = [
   { name: "Nudeln (Weizen)", farbe: "gelb", grund: "Weizen enthält Fructane, die manche nicht vertragen" },
   { name: "Nüsse", farbe: "gelb", grund: "Fettreich, nur kleine Mengen" },
   { name: "Avocado", farbe: "gelb", grund: "Fettreich, enthält etwas Sorbit" },
-  { name: "Schwarzer Tee", farbe: "gelb", grund: "Kann den Magen reizen, schwach aufbrühen" },
+  { name: "Schwarzer Tee", art: "getraenk", farbe: "gelb", grund: "Kann den Magen reizen, schwach aufbrühen" },
+  { name: "Pfefferminztee", art: "getraenk", farbe: "gelb", grund: "Kann bei manchen Sodbrennen verstärken" },
+  { name: "Sprudelwasser", art: "getraenk", farbe: "gelb", grund: "Kohlensäure kann den Magen reizen und blähen" },
   { name: "Schokolade", farbe: "gelb", grund: "Fett und Zucker, nur ein kleines Stück" },
 
   // Rot: besser meiden
@@ -98,14 +101,15 @@ const LEBENSMITTEL = [
   { name: "Trockenobst", farbe: "rot", grund: "Sehr viel Fruchtzucker" },
   { name: "Honig", farbe: "rot", grund: "Sehr viel Fruchtzucker" },
   { name: "Agavendicksaft", farbe: "rot", grund: "Sehr viel Fruchtzucker" },
-  { name: "Fruchtsaft", farbe: "rot", grund: "Viel Fruchtzucker, oft sauer" },
-  { name: "Limonade, Cola", farbe: "rot", grund: "Zucker und Kohlensäure" },
+  { name: "Fruchtsaft", art: "getraenk", farbe: "rot", grund: "Viel Fruchtzucker, oft sauer" },
+  { name: "Smoothie", art: "getraenk", farbe: "rot", grund: "Viel Obst, also viel Fruchtzucker" },
+  { name: "Limonade, Cola", art: "getraenk", farbe: "rot", grund: "Zucker und Kohlensäure" },
   { name: "Orange, Zitrusfrüchte", farbe: "rot", grund: "Säure reizt den Magen" },
   { name: "Zwiebel (roh)", farbe: "rot", grund: "Reizt den Magen, enthält Fructane" },
   { name: "Knoblauch", farbe: "rot", grund: "Reizt den Magen, enthält Fructane" },
   { name: "Scharfe Gewürze (Chili, Pfeffer)", farbe: "rot", grund: "Reizt die Magenschleimhaut" },
-  { name: "Kaffee", farbe: "rot", grund: "Reizt den Magen" },
-  { name: "Alkohol", farbe: "rot", grund: "Reizt die Magenschleimhaut" },
+  { name: "Kaffee", art: "getraenk", farbe: "rot", grund: "Reizt den Magen" },
+  { name: "Alkohol", art: "getraenk", farbe: "rot", grund: "Reizt die Magenschleimhaut" },
   { name: "Sorbit (zuckerfreie Kaugummis, Bonbons)", farbe: "rot", grund: "Verschlechtert die Aufnahme von Fruchtzucker" },
   { name: "Frittiertes (z. B. Pommes)", farbe: "rot", grund: "Fettig, belastet den Magen" },
   { name: "Fette Wurst", farbe: "rot", grund: "Fettig und oft scharf gewürzt" },
@@ -252,49 +256,303 @@ function tagNummer(startDatum, datum) {
   return tagesZahl(datum) - tagesZahl(startDatum) + 1;
 }
 
-// ---------- Speichern ----------
+// ---------- Speichern: IndexedDB ----------
+// Datenbank "neujahr2027" mit drei Tabellen (Object Stores):
+//   tage:          ein Eintrag pro Tag
+//                  { datum: "2027-01-05", ernaehrung: [...], zeiten: { wasser: "2027-01-05T08:14:03" },
+//                    fitness: true, fitnessZeit: "2027-01-05T07:12:40", fitnessArt: "timer" | "hand" }
+//   einheiten:     ein Eintrag pro abgeschlossenem Morgenprogramm (auch 2. Runde)
+//                  { id, datum, start, ende, sekunden, runde, art: "heute" | "extra", uebungen, uebersprungen }
+//   einstellungen: ein Eintrag pro Wert  { schluessel: "startDatum" | "tonAn", wert: ... }
+// Kann der Browser kein IndexedDB, speichert die App wie früher in localStorage.
+
+const DB_NAME = "neujahr2027";
+const DB_VERSION = 1; // bei neuen Tabellen erhöhen – onupgradeneeded legt sie dann an
+
+let db = null; // offene Datenbank
+let speicherArt = "indexeddb"; // oder "localstorage" als Notfall-Weg
 
 function leereDaten() {
-  return { version: 1, startDatum: null, tonAn: true, tage: {} };
+  return { version: 1, startDatum: null, tonAn: true, tage: {}, einheiten: [] };
 }
 
-function laden() {
+// Uhrzeit des Geräts als Text, z. B. "2027-01-05T07:12:40"
+function jetztText() {
+  const d = new Date();
+  const zwei = (z) => String(z).padStart(2, "0");
+  return `${datumAlsText(d)}T${zwei(d.getHours())}:${zwei(d.getMinutes())}:${zwei(d.getSeconds())}`;
+}
+
+function istZeitText(text) {
+  return typeof text === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(text) && istGueltigesDatum(text.slice(0, 10));
+}
+
+// Prüft einen gespeicherten Tag. Unbekanntes wird weggelassen.
+function tagPruefen(tag) {
+  if (!tag || typeof tag !== "object") return null;
+  // Nur bekannte Gewohnheiten, in der Reihenfolge der Liste
+  const ernaehrung = Array.isArray(tag.ernaehrung)
+    ? GEWOHNHEITEN.map((g) => g.id).filter((id) => tag.ernaehrung.includes(id))
+    : [];
+  const zeiten = {};
+  if (tag.zeiten && typeof tag.zeiten === "object") {
+    for (const id of ernaehrung) if (istZeitText(tag.zeiten[id])) zeiten[id] = tag.zeiten[id];
+  }
+  const fitness = tag.fitness === true;
+  return {
+    ernaehrung,
+    zeiten,
+    fitness,
+    fitnessZeit: fitness && istZeitText(tag.fitnessZeit) ? tag.fitnessZeit : null,
+    fitnessArt: fitness && (tag.fitnessArt === "timer" || tag.fitnessArt === "hand") ? tag.fitnessArt : null,
+  };
+}
+
+// Prüft ein gespeichertes Morgenprogramm. Gibt null zurück, wenn es unbrauchbar ist.
+function einheitPruefen(e) {
+  if (!e || typeof e !== "object") return null;
+  const ganz = (z, min) => Number.isInteger(z) && z >= min;
+  if (!istGueltigesDatum(e.datum) || !istZeitText(e.start) || !istZeitText(e.ende)) return null;
+  if (!ganz(e.sekunden, 0) || !ganz(e.runde, 1) || !ganz(e.uebungen, 1) || !ganz(e.uebersprungen, 0)) return null;
+  if (e.art !== "heute" && e.art !== "extra") return null;
+  const sauber = {
+    datum: e.datum, start: e.start, ende: e.ende, sekunden: e.sekunden,
+    runde: e.runde, art: e.art, uebungen: e.uebungen, uebersprungen: e.uebersprungen,
+  };
+  if (Number.isInteger(e.id)) sauber.id = e.id;
+  return sauber;
+}
+
+function nachZeitSortieren(einheiten) {
+  return einheiten.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+}
+
+// --- Alter Speicher (localStorage): für den Umzug und als Notfall-Weg ---
+
+// Gibt null zurück, wenn dort nichts Brauchbares liegt.
+function lsLaden() {
   try {
     const roh = localStorage.getItem(SPEICHER_SCHLUESSEL);
-    if (!roh) return leereDaten();
+    if (!roh) return null;
     const d = JSON.parse(roh);
-    if (!d || typeof d !== "object" || d.version !== 1) return leereDaten();
+    if (!d || typeof d !== "object" || d.version !== 1) return null;
     const daten = leereDaten();
     if (istGueltigesDatum(d.startDatum)) daten.startDatum = d.startDatum;
     if (typeof d.tonAn === "boolean") daten.tonAn = d.tonAn;
     if (d.tage && typeof d.tage === "object" && !Array.isArray(d.tage)) {
-      for (const [datum, tag] of Object.entries(d.tage)) {
-        if (!istGueltigesDatum(datum) || !tag || typeof tag !== "object") continue;
-        const erlaubt = GEWOHNHEITEN.map((g) => g.id);
-        const ernaehrung = Array.isArray(tag.ernaehrung)
-          ? tag.ernaehrung.filter((id) => erlaubt.includes(id))
-          : [];
-        daten.tage[datum] = { ernaehrung, fitness: tag.fitness === true };
+      for (const [datum, roherTag] of Object.entries(d.tage)) {
+        const tag = tagPruefen(roherTag);
+        if (istGueltigesDatum(datum) && tag && (tag.ernaehrung.length || tag.fitness)) daten.tage[datum] = tag;
       }
+    }
+    if (Array.isArray(d.einheiten)) {
+      daten.einheiten = nachZeitSortieren(d.einheiten.map(einheitPruefen).filter(Boolean));
     }
     return daten;
   } catch (fehler) {
-    return leereDaten();
+    return null;
   }
 }
 
-function speichern() {
+function lsEntfernen() {
   try {
-    localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify(daten));
-    el("speicher-warnung").hidden = true;
+    localStorage.removeItem(SPEICHER_SCHLUESSEL);
   } catch (fehler) {
-    el("speicher-warnung").hidden = false;
+    // nicht schlimm
   }
+}
+
+// --- IndexedDB ---
+
+function dbOeffnen() {
+  return new Promise((fertig, fehler) => {
+    if (!window.indexedDB) {
+      fehler(new Error("Dieser Browser kann kein IndexedDB"));
+      return;
+    }
+    // Sicherung: Antwortet die Datenbank nicht, nicht ewig mit leerer Seite warten
+    const wecker = setTimeout(() => fehler(new Error("Datenbank antwortet nicht")), 3000);
+    const anfrage = indexedDB.open(DB_NAME, DB_VERSION);
+    // Läuft nur beim allerersten Öffnen oder bei einer neuen DB_VERSION.
+    // Fehlende Tabellen werden angelegt, vorhandene Daten bleiben erhalten.
+    anfrage.onupgradeneeded = () => {
+      const neu = anfrage.result;
+      if (!neu.objectStoreNames.contains("tage")) neu.createObjectStore("tage", { keyPath: "datum" });
+      if (!neu.objectStoreNames.contains("einstellungen")) neu.createObjectStore("einstellungen", { keyPath: "schluessel" });
+      if (!neu.objectStoreNames.contains("einheiten")) {
+        const einheiten = neu.createObjectStore("einheiten", { keyPath: "id", autoIncrement: true });
+        einheiten.createIndex("datum", "datum");
+      }
+    };
+    anfrage.onsuccess = () => {
+      clearTimeout(wecker);
+      fertig(anfrage.result);
+    };
+    anfrage.onerror = () => {
+      clearTimeout(wecker);
+      fehler(anfrage.error);
+    };
+    anfrage.onblocked = () => {
+      clearTimeout(wecker);
+      fehler(new Error("Datenbank ist blockiert"));
+    };
+  });
+}
+
+function alsPromise(anfrage) {
+  return new Promise((fertig, fehler) => {
+    anfrage.onsuccess = () => fertig(anfrage.result);
+    anfrage.onerror = () => fehler(anfrage.error);
+  });
+}
+
+// Führt Änderungen in einer Transaktion aus. Fertig, wenn alles sicher geschrieben ist.
+function dbSchreiben(tabellen, arbeit) {
+  return new Promise((fertig, fehler) => {
+    const tx = db.transaction(tabellen, "readwrite");
+    arbeit(tx);
+    tx.oncomplete = () => fertig();
+    tx.onerror = () => fehler(tx.error);
+    tx.onabort = () => fehler(tx.error);
+  });
+}
+
+async function dbLaden() {
+  const tx = db.transaction(["tage", "einstellungen", "einheiten"], "readonly");
+  const [tage, einstellungen, einheiten] = await Promise.all([
+    alsPromise(tx.objectStore("tage").getAll()),
+    alsPromise(tx.objectStore("einstellungen").getAll()),
+    alsPromise(tx.objectStore("einheiten").getAll()),
+  ]);
+  const d = leereDaten();
+  for (const e of einstellungen) {
+    if (e.schluessel === "startDatum" && istGueltigesDatum(e.wert)) d.startDatum = e.wert;
+    if (e.schluessel === "tonAn" && typeof e.wert === "boolean") d.tonAn = e.wert;
+  }
+  for (const eintrag of tage) {
+    const tag = tagPruefen(eintrag);
+    if (istGueltigesDatum(eintrag.datum) && tag && (tag.ernaehrung.length || tag.fitness)) d.tage[eintrag.datum] = tag;
+  }
+  d.einheiten = nachZeitSortieren(einheiten.map(einheitPruefen).filter(Boolean));
+  return { daten: d, leer: tage.length === 0 && einstellungen.length === 0 && einheiten.length === 0 };
+}
+
+function tagEintrag(datum, tag) {
+  return {
+    datum,
+    ernaehrung: [...tag.ernaehrung],
+    zeiten: { ...tag.zeiten },
+    fitness: tag.fitness,
+    fitnessZeit: tag.fitnessZeit,
+    fitnessArt: tag.fitnessArt,
+  };
+}
+
+function dbAllesSchreiben(d) {
+  return dbSchreiben(["tage", "einstellungen", "einheiten"], (tx) => {
+    const tageTabelle = tx.objectStore("tage");
+    const einstTabelle = tx.objectStore("einstellungen");
+    const einheitenTabelle = tx.objectStore("einheiten");
+    tageTabelle.clear();
+    einstTabelle.clear();
+    einheitenTabelle.clear();
+    if (d.startDatum) einstTabelle.put({ schluessel: "startDatum", wert: d.startDatum });
+    einstTabelle.put({ schluessel: "tonAn", wert: d.tonAn });
+    for (const [datum, tag] of Object.entries(d.tage)) tageTabelle.put(tagEintrag(datum, tag));
+    for (const e of d.einheiten) {
+      const ohneId = { ...e };
+      delete ohneId.id;
+      einheitenTabelle.add(ohneId).onsuccess = (ev) => { e.id = ev.target.result; };
+    }
+  });
+}
+
+// Lädt beim Start. Zieht alte Daten aus localStorage einmalig in die Datenbank um.
+async function laden() {
+  try {
+    db = await dbOeffnen();
+    db.onversionchange = () => db.close();
+    const { daten: ausDb, leer } = await dbLaden();
+    if (!leer) return ausDb;
+    const alt = lsLaden();
+    if (alt) {
+      await dbAllesSchreiben(alt);
+      lsEntfernen(); // erst nach erfolgreichem Umzug
+      return alt;
+    }
+    return ausDb;
+  } catch (fehler) {
+    db = null;
+    speicherArt = "localstorage";
+    return lsLaden() || leereDaten();
+  }
+}
+
+// --- Schreiben ---
+
+function sichern(dbArbeit) {
+  if (speicherArt === "localstorage") {
+    try {
+      localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify(daten));
+      el("speicher-warnung").hidden = true;
+    } catch (fehler) {
+      el("speicher-warnung").hidden = false;
+    }
+    return Promise.resolve();
+  }
+  return dbArbeit().then(
+    () => { el("speicher-warnung").hidden = true; },
+    () => { el("speicher-warnung").hidden = false; }
+  );
+}
+
+function tagSpeichern(datum) {
+  const tag = daten.tage[datum];
+  return sichern(() =>
+    dbSchreiben(["tage"], (tx) => {
+      if (tag) tx.objectStore("tage").put(tagEintrag(datum, tag));
+      else tx.objectStore("tage").delete(datum);
+    })
+  );
+}
+
+// Ein abgeschlossenes Morgenprogramm festhalten
+function einheitSpeichern(einheit) {
+  daten.einheiten.push(einheit);
+  return sichern(() =>
+    dbSchreiben(["einheiten"], (tx) => {
+      tx.objectStore("einheiten").add({ ...einheit }).onsuccess = (ev) => { einheit.id = ev.target.result; };
+    })
+  );
+}
+
+function einstellungenSpeichern() {
+  return sichern(() =>
+    dbSchreiben(["einstellungen"], (tx) => {
+      const tabelle = tx.objectStore("einstellungen");
+      if (daten.startDatum) tabelle.put({ schluessel: "startDatum", wert: daten.startDatum });
+      else tabelle.delete("startDatum");
+      tabelle.put({ schluessel: "tonAn", wert: daten.tonAn });
+    })
+  );
+}
+
+function allesLoeschen() {
+  lsEntfernen();
+  if (speicherArt === "localstorage") return Promise.resolve();
+  return sichern(() =>
+    dbSchreiben(["tage", "einstellungen", "einheiten"], (tx) => {
+      tx.objectStore("tage").clear();
+      tx.objectStore("einstellungen").clear();
+      tx.objectStore("einheiten").clear();
+    })
+  );
 }
 
 // ---------- Zustand ----------
 
-let daten = laden();
+let daten = leereDaten();
+let geladen = false; // erst nach dem Laden aus der Datenbank wird gezeichnet
 let aktiveAnsicht = "heute";
 
 function el(id) {
@@ -302,7 +560,7 @@ function el(id) {
 }
 
 function tagDaten(datum) {
-  return daten.tage[datum] || { ernaehrung: [], fitness: false };
+  return daten.tage[datum] || { ernaehrung: [], zeiten: {}, fitness: false, fitnessZeit: null, fitnessArt: null };
 }
 
 function setzeGewohnheit(datum, id, erledigt) {
@@ -311,13 +569,48 @@ function setzeGewohnheit(datum, id, erledigt) {
   if (erledigt) liste.push(id);
   // Reihenfolge wie in der Liste, damit die Daten ordentlich bleiben
   tag.ernaehrung = GEWOHNHEITEN.map((g) => g.id).filter((x) => liste.includes(x));
+  // Uhrzeit festhalten, wann der Punkt abgehakt wurde
+  if (erledigt) tag.zeiten[id] = jetztText();
+  else delete tag.zeiten[id];
   tagAblegen(datum, tag);
 }
 
-function setzeFitness(datum, erledigt) {
+// art: "timer" (Programm bis zum Ende gemacht) oder "hand" (per Hand abgehakt)
+function setzeFitness(datum, erledigt, art = "hand") {
   const tag = tagDaten(datum);
+  if (erledigt && !tag.fitness) {
+    // Die erste Erledigung des Tages zählt
+    tag.fitnessZeit = jetztText();
+    tag.fitnessArt = art;
+  }
+  if (!erledigt) {
+    tag.fitnessZeit = null;
+    tag.fitnessArt = null;
+  }
   tag.fitness = erledigt;
   tagAblegen(datum, tag);
+}
+
+function einheitenAm(datum) {
+  return daten.einheiten.filter((e) => e.datum === datum);
+}
+
+// "2027-01-05T07:12:40" -> "07:12"
+function uhrzeit(zeitText) {
+  return zeitText ? zeitText.slice(11, 16) : "";
+}
+
+// Zeit eines Häkchens: Uhrzeit, und bei Nachträgen auch das Datum
+function zeitHinweis(zeitText, datum) {
+  if (!zeitText) return "";
+  if (zeitText.slice(0, 10) === datum) return `um ${uhrzeit(zeitText)}`;
+  const [, m, t] = zeitText.slice(0, 10).split("-").map(Number);
+  return `nachgetragen am ${t}.${m}. um ${uhrzeit(zeitText)}`;
+}
+
+function dauerText(sekunden) {
+  if (sekunden < 60) return `${sekunden}\u00a0s`;
+  return `${Math.round(sekunden / 60)}\u00a0Min.`;
 }
 
 // Leere Tage werden nicht gespeichert
@@ -327,7 +620,7 @@ function tagAblegen(datum, tag) {
   } else {
     daten.tage[datum] = tag;
   }
-  speichern();
+  tagSpeichern(datum);
 }
 
 // ---------- Anzeige ----------
@@ -347,6 +640,7 @@ function zeigeAnsicht(name) {
 }
 
 function zeichnen() {
+  if (!geladen) return;
   if (!daten.startDatum) {
     el("leiste").hidden = true;
     zeigeAnsicht("start");
@@ -463,7 +757,14 @@ function zeichneFitness(datum, nr) {
   }
 
   knopf.classList.toggle("knopf-haupt", !erledigt);
-  stand.textContent = erledigt ? "Heute erledigt – super!" : "";
+  const tag = tagDaten(datum);
+  const heuteRunden = einheitenAm(datum);
+  let standText = "";
+  if (erledigt) {
+    standText = tag.fitnessZeit ? `Heute erledigt um ${uhrzeit(tag.fitnessZeit)} – super!` : "Heute erledigt – super!";
+    if (heuteRunden.length > 1) standText += ` (${heuteRunden.length} Runden)`;
+  }
+  stand.textContent = standText;
   stand.classList.toggle("geschafft", erledigt);
 
   handZeile.hidden = !laeuft;
@@ -482,13 +783,23 @@ function zeichneCheckliste(datum, darfAbhaken, listeId = "checkliste", standId =
     box.type = "checkbox";
     box.checked = erledigt.includes(g.id);
     box.disabled = !darfAbhaken;
+    const span = document.createElement("span");
+    span.className = "punkt-text";
+    span.textContent = g.text;
+    const zeit = document.createElement("span");
+    zeit.className = "punkt-zeit";
+    const zeitZeigen = () => {
+      zeit.textContent = darfAbhaken && box.checked ? zeitHinweis(tagDaten(datum).zeiten[g.id], datum) : "";
+    };
+    zeitZeigen();
     box.addEventListener("change", () => {
       setzeGewohnheit(datum, g.id, box.checked);
+      zeitZeigen();
       zeichneStand(datum, true, standId);
     });
-    const span = document.createElement("span");
-    span.textContent = g.text;
-    label.append(box, span);
+    const textBox = document.createElement("span");
+    textBox.append(span, zeit);
+    label.append(box, textBox);
     li.append(label);
     liste.append(li);
   }
@@ -582,6 +893,138 @@ function zeichneRaster() {
 
   el("raster-summe").textContent = `${voll} von ${ANZAHL_TAGE} Tagen voll geschafft`;
   el("raster-details").textContent = `Ernährung: ${ernaehrung} Tage · Morgenprogramm: ${fitness} Tage`;
+  zeichneStatistik();
+  zeichneVerlauf();
+}
+
+// ---------- Zahlen und Verlauf ----------
+
+// Alle Tage von Tag 1 bis heute (höchstens bis Tag 60)
+function bisherigeTage() {
+  const bis = Math.min(tagNummer(daten.startDatum, heute()), ANZAHL_TAGE);
+  const liste = [];
+  for (let nr = 1; nr <= bis; nr++) liste.push({ nr, datum: datumPlusTage(daten.startDatum, nr - 1) });
+  return liste;
+}
+
+function istVoll(datum) {
+  const tag = tagDaten(datum);
+  return ernaehrungGeschafft(tag) && tag.fitness;
+}
+
+function minutenSeitMitternacht(zeitText) {
+  return Number(zeitText.slice(11, 13)) * 60 + Number(zeitText.slice(14, 16));
+}
+
+function alsUhrzeit(minuten) {
+  const m = Math.round(minuten);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+function tagKurz(datum) {
+  const [j, m, t] = datum.split("-").map(Number);
+  return new Date(j, m - 1, t).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric" });
+}
+
+function zeichneStatistik() {
+  const liste = el("statistik");
+  liste.textContent = "";
+  const tage = bisherigeTage();
+  const zeile = (begriff, wert) => {
+    const dt = document.createElement("dt");
+    dt.textContent = begriff;
+    const dd = document.createElement("dd");
+    dd.textContent = wert;
+    liste.append(dt, dd);
+  };
+
+  if (tage.length === 0) {
+    zeile("Start", `am ${datumSchoen(daten.startDatum)}`);
+    return;
+  }
+
+  const anzahl = tage.length;
+  const voll = tage.filter((t) => istVoll(t.datum)).length;
+  const ernaehrung = tage.filter((t) => ernaehrungGeschafft(tagDaten(t.datum))).length;
+  const fitness = tage.filter((t) => tagDaten(t.datum).fitness).length;
+  const datumsListe = tage.map((t) => t.datum);
+  const runden = daten.einheiten.filter((e) => datumsListe.includes(e.datum));
+  const sekunden = runden.reduce((s, e) => s + e.sekunden, 0);
+
+  // Durchschnittliche Startzeit: erstes Morgenprogramm jedes Tages
+  const ersteStarts = datumsListe
+    .map((d) => runden.filter((e) => e.datum === d).map((e) => e.start).sort()[0])
+    .filter(Boolean);
+  const schnitt = ersteStarts.length
+    ? alsUhrzeit(ersteStarts.reduce((s, z) => s + minutenSeitMitternacht(z), 0) / ersteStarts.length)
+    : "–";
+
+  // Serien: Tage in Folge mit beidem geschafft
+  let laengste = 0;
+  let lauf = 0;
+  for (const t of tage) {
+    lauf = istVoll(t.datum) ? lauf + 1 : 0;
+    laengste = Math.max(laengste, lauf);
+  }
+  // Aktuelle Serie: heute zählt mit, wenn schon geschafft – sonst ab gestern
+  let aktuell = 0;
+  let i = tage.length - 1;
+  if (tage[i].datum === heute() && !istVoll(tage[i].datum)) i--;
+  for (; i >= 0 && istVoll(tage[i].datum); i--) aktuell++;
+
+  const tageText = (n) => (n === 1 ? "1 Tag" : `${n} Tage`);
+  zeile("Bisher", `${anzahl} von ${ANZAHL_TAGE} Tagen`);
+  zeile("Beides geschafft", tageText(voll));
+  zeile("Ernährung geschafft", `${ernaehrung} von ${anzahl} · ${Math.round((ernaehrung / anzahl) * 100)}\u00a0%`);
+  zeile("Morgenprogramm", `${fitness} von ${anzahl} Tagen`);
+  zeile("Trainiert mit Timer", `${runden.length} ${runden.length === 1 ? "Runde" : "Runden"} · ${dauerText(sekunden)}`);
+  zeile("Ø Startzeit morgens", schnitt === "–" ? schnitt : `${schnitt} Uhr`);
+  zeile("Aktuelle Serie", tageText(aktuell));
+  zeile("Längste Serie", tageText(laengste));
+}
+
+function zeichneVerlauf() {
+  const zeilen = el("verlauf-zeilen");
+  zeilen.textContent = "";
+  const tage = bisherigeTage().reverse(); // neuester Tag oben
+  el("verlauf-leer").hidden = tage.length > 0;
+  el("verlauf").hidden = tage.length === 0;
+
+  const zelle = (haupt, klein) => {
+    const td = document.createElement("td");
+    td.append(document.createTextNode(haupt));
+    if (klein) {
+      const s = document.createElement("small");
+      s.textContent = klein;
+      td.append(document.createElement("br"), s);
+    }
+    return td;
+  };
+
+  for (const { nr, datum } of tage) {
+    const tag = tagDaten(datum);
+    const tr = document.createElement("tr");
+
+    const ernaehrungText = `${tag.ernaehrung.length}/${GEWOHNHEITEN.length}${ernaehrungGeschafft(tag) ? " ✓" : ""}`;
+    const letzte = Object.values(tag.zeiten).sort().pop();
+    const ernaehrungKlein = letzte ? `zuletzt ${uhrzeit(letzte)}` : "";
+
+    const runden = einheitenAm(datum);
+    let fitText = "–";
+    let fitKlein = "";
+    if (runden.length) {
+      const sek = runden.reduce((s, e) => s + e.sekunden, 0);
+      fitText = `${uhrzeit(runden[0].start)} Uhr ✓`;
+      fitKlein = `${dauerText(sek)}${runden.length > 1 ? ` · ${runden.length} Runden` : ""}`;
+    } else if (tag.fitness) {
+      fitText = "per Hand ✓";
+      fitKlein = tag.fitnessZeit ? zeitHinweis(tag.fitnessZeit, datum) : "";
+    }
+
+    tr.append(zelle(`Tag ${nr}`, tagKurz(datum)), zelle(ernaehrungText, ernaehrungKlein), zelle(fitText, fitKlein));
+    if (istVoll(datum)) tr.className = "voll-zeile";
+    zeilen.append(tr);
+  }
 }
 
 function tagOeffnen(datum) {
@@ -601,7 +1044,32 @@ function zeichneNachtrag() {
   el("nachtrag-titel").textContent = `Tag ${nr} nachtragen`;
   el("nachtrag-datum").textContent = datumSchoen(datum);
   zeichneCheckliste(datum, true, "nachtrag-checkliste", "nachtrag-stand");
-  el("nachtrag-fitness").checked = tagDaten(datum).fitness;
+  zeichneNachtragFitness();
+}
+
+function zeichneNachtragFitness() {
+  const datum = nachtragDatum;
+  const tag = tagDaten(datum);
+  el("nachtrag-fitness").checked = tag.fitness;
+
+  let text = "";
+  if (tag.fitness && tag.fitnessZeit) {
+    text = tag.fitnessArt === "timer"
+      ? `Mit Timer erledigt ${zeitHinweis(tag.fitnessZeit, datum)}`
+      : `Per Hand abgehakt ${zeitHinweis(tag.fitnessZeit, datum)}`;
+  }
+  el("nachtrag-fitness-zeit").textContent = text;
+
+  const liste = el("nachtrag-einheiten");
+  liste.textContent = "";
+  for (const e of einheitenAm(datum)) {
+    const li = document.createElement("li");
+    let t = `${e.runde}. Runde: ${uhrzeit(e.start)}–${uhrzeit(e.ende)} Uhr, ${dauerText(e.sekunden)}`;
+    if (e.art === "extra") t += ", andere Übungen";
+    if (e.uebersprungen) t += `, ${e.uebersprungen} ${e.uebersprungen === 1 ? "Übung" : "Übungen"} übersprungen`;
+    li.textContent = t;
+    liste.append(li);
+  }
 }
 
 // ---------- Lebensmittel-Ampel ----------
@@ -610,34 +1078,44 @@ let lmFilter = "alle";
 
 function zeichneLebensmittel() {
   const suche = el("lm-suche").value.trim().toLowerCase();
-  const liste = el("lm-liste");
-  liste.textContent = "";
-
   const treffer = LEBENSMITTEL.filter(
     (lm) => (lmFilter === "alle" || lm.farbe === lmFilter) && lm.name.toLowerCase().includes(suche)
   );
 
-  for (const lm of treffer) {
-    const li = document.createElement("li");
-    const ampel = document.createElement("span");
-    ampel.className = `ampel ${lm.farbe}`;
-    ampel.textContent = AMPEL_TEXT[lm.farbe];
-    const text = document.createElement("span");
-    const name = document.createElement("span");
-    name.className = "lm-name";
-    name.textContent = lm.name;
-    const grund = document.createElement("span");
-    grund.className = "lm-grund";
-    grund.textContent = lm.grund;
-    text.append(name, grund);
-    li.append(ampel, text);
-    liste.append(li);
+  // Zwei Gruppen: Lebensmittel und Getränke
+  const gruppen = {
+    essen: treffer.filter((lm) => lm.art !== "getraenk"),
+    getraenk: treffer.filter((lm) => lm.art === "getraenk"),
+  };
+
+  for (const [art, eintraege] of Object.entries(gruppen)) {
+    const liste = el(`lm-liste-${art}`);
+    liste.textContent = "";
+    el(`lm-gruppe-${art}`).hidden = eintraege.length === 0;
+    el(`lm-zahl-${art}`).textContent = `(${eintraege.length})`;
+
+    for (const lm of eintraege) {
+      const li = document.createElement("li");
+      const ampel = document.createElement("span");
+      ampel.className = `ampel ${lm.farbe}`;
+      ampel.textContent = AMPEL_TEXT[lm.farbe];
+      const text = document.createElement("span");
+      const name = document.createElement("span");
+      name.className = "lm-name";
+      name.textContent = lm.name;
+      const grund = document.createElement("span");
+      grund.className = "lm-grund";
+      grund.textContent = lm.grund;
+      text.append(name, grund);
+      li.append(ampel, text);
+      liste.append(li);
+    }
   }
 
   el("lm-anzahl").textContent =
     treffer.length === 0
       ? "Nichts gefunden. Versuche ein anderes Wort."
-      : treffer.length === 1 ? "1 Lebensmittel" : `${treffer.length} Lebensmittel`;
+      : `${gruppen.essen.length} Lebensmittel, ${gruppen.getraenk.length} Getränke`;
 
   for (const b of document.querySelectorAll(".filter button")) {
     b.setAttribute("aria-pressed", String(b.dataset.filter === lmFilter));
@@ -712,6 +1190,10 @@ function timerStarten(runde = 1, art = "heute") {
     datum,
     nr,
     runde,
+    art,
+    startZeit: jetztText(), // für den Verlauf
+    startMs: Date.now(),
+    uebersprungen: 0,
     plan,
     phasen: phasenAusPlan(plan),
     phase: 0,
@@ -814,6 +1296,7 @@ function timerUeberspringen() {
   if (!timer) return;
   tonVorbereiten();
   const warPausiert = timer.restBeiPause !== null;
+  if (timer.phasen[timer.phase].art === "uebung") timer.uebersprungen++;
   naechstePhase(Date.now());
   if (!timer) return;
   if (warPausiert) timer.restBeiPause = timer.phasen[timer.phase].dauer * 1000;
@@ -839,7 +1322,18 @@ function timerAbbrechen() {
 function timerFertig() {
   const { datum, nr, runde } = timer;
   const zaehlt = nr >= 1 && nr <= ANZAHL_TAGE;
-  if (zaehlt) setzeFitness(datum, true);
+  // Für den Verlauf: wann, wie lange, welche Runde
+  einheitSpeichern({
+    datum,
+    start: timer.startZeit,
+    ende: jetztText(),
+    sekunden: Math.max(0, Math.round((Date.now() - timer.startMs) / 1000)),
+    runde,
+    art: timer.art,
+    uebungen: timer.plan.length,
+    uebersprungen: timer.uebersprungen,
+  });
+  if (zaehlt) setzeFitness(datum, true, "timer");
   timerBeenden();
 
   piep(660, 0.15);
@@ -909,7 +1403,7 @@ el("start-knopf").addEventListener("click", () => {
   }
   el("start-fehler").hidden = true;
   daten.startDatum = wert;
-  speichern();
+  einstellungenSpeichern();
   aktiveAnsicht = "heute";
   zeichnen();
 });
@@ -925,7 +1419,7 @@ el("einst-speichern").addEventListener("click", () => {
   }
   meldung.classList.remove("fehler");
   daten.startDatum = wert;
-  speichern();
+  einstellungenSpeichern();
   meldung.textContent = `Gespeichert. Start am ${datumSchoen(wert)}.`;
 });
 
@@ -948,7 +1442,7 @@ el("fitness-hand").addEventListener("change", (e) => {
 
 el("einst-ton").addEventListener("change", (e) => {
   daten.tonAn = e.target.checked;
-  speichern();
+  einstellungenSpeichern();
 });
 
 el("tag-zurueck").addEventListener("click", () => {
@@ -958,7 +1452,9 @@ el("tag-zurueck").addEventListener("click", () => {
 });
 
 el("nachtrag-fitness").addEventListener("change", (e) => {
-  if (nachtragDatum) setzeFitness(nachtragDatum, e.target.checked);
+  if (!nachtragDatum) return;
+  setzeFitness(nachtragDatum, e.target.checked);
+  zeichneNachtragFitness();
 });
 
 el("lm-suche").addEventListener("input", zeichneLebensmittel);
@@ -972,11 +1468,7 @@ for (const b of document.querySelectorAll(".filter button")) {
 
 el("alles-loeschen").addEventListener("click", () => {
   if (!confirm("Wirklich alles löschen? Alle Häkchen und das Startdatum gehen verloren.")) return;
-  try {
-    localStorage.removeItem(SPEICHER_SCHLUESSEL);
-  } catch (fehler) {
-    // Wenn Löschen nicht klappt, wird unten trotzdem neu gestartet
-  }
+  allesLoeschen();
   daten = leereDaten();
   nachtragDatum = null;
   aktiveAnsicht = "heute";
@@ -1001,4 +1493,12 @@ document.addEventListener("visibilitychange", () => {
   if (aktiveAnsicht === "heute" && !document.body.classList.contains("vollbild")) zeichnen();
 });
 
-zeichnen();
+// ---------- Start ----------
+
+async function starten() {
+  daten = await laden();
+  geladen = true;
+  zeichnen();
+}
+
+starten();

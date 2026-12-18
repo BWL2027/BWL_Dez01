@@ -58,6 +58,8 @@ Die App zeigt jeden Tag, was zu tun ist, und macht den Fortschritt über die 60 
 
 **M5: Speichern im Browser**
 - Alle Eingaben bleiben nach dem Schließen und erneuten Öffnen erhalten.
+- Gespeichert wird in **IndexedDB**, der Datenbank, die in den Browser eingebaut ist (siehe Abschnitt 4).
+- Kann ein Browser kein IndexedDB oder antwortet die Datenbank nicht innerhalb von 3 Sekunden, speichert die App als Notfall-Weg in `localStorage`.
 - Es gibt keinen Server und keine Anmeldung.
 
 **M6: Gesundheits-Hinweis**
@@ -81,12 +83,12 @@ Die App zeigt jeden Tag, was zu tun ist, und macht den Fortschritt über die 60 
 - Tippt man auf einen vergangenen Tag, öffnet sich dieser Tag. Dort kann man etwas nachtragen.
 
 **S2: Highlight 2, die Ampel-Lebensmittelliste**
-- Etwa 40 Lebensmittel mit Ampelfarbe für Fructoseunverträglichkeit und Gastritis:
+- Etwa 50 Einträge mit Ampelfarbe für Fructoseunverträglichkeit und Gastritis, **getrennt in zwei Abschnitte: „Lebensmittel“ und „Getränke“**, jeweils mit Überschrift und Anzahl:
   - **Grün:** meist gut verträglich (z. B. Reis, Kartoffeln, Haferflocken, gegarte Karotte, Zucchini, Hähnchen, Fisch, Ei, Kamillentee)
   - **Gelb:** in kleinen Mengen testen (z. B. Banane, Heidelbeeren, Tomate, Vollkornbrot)
   - **Rot:** besser meiden (z. B. Apfel, Birne, Mango, Trockenobst, Honig, Fruchtsaft, Sorbit, scharfe Gewürze, Kaffee, Alkohol)
 - Zu jedem Lebensmittel gibt es einen kurzen Grund, zum Beispiel „viel Fruchtzucker“ oder „reizt den Magen“.
-- Ein Suchfeld filtert beim Tippen, Knöpfe filtern nach Farbe.
+- Ein Suchfeld filtert beim Tippen, Knöpfe filtern nach Farbe. Beides gilt für beide Abschnitte. Ein Abschnitt ohne Treffer wird ausgeblendet.
 - Die Liste ist nur eine Orientierung. Der Hinweis aus M6 steht auch hier.
 
 **S3: Ton beim Timer**
@@ -99,7 +101,7 @@ Die App zeigt jeden Tag, was zu tun ist, und macht den Fortschritt über die 60 
   - **Andere Übungen machen**: 5 Minuten mit 5 Extra-Übungen, die nicht im normalen Plan vorkommen
   - **Nein, fertig für heute**
 - Nach jeder weiteren Runde fragt die App: „Noch eine Runde?“
-- Weitere Runden werden nicht extra gespeichert. Der Fitness-Tag ist schon mit der ersten Runde geschafft.
+- Der Fitness-Tag ist schon mit der ersten Runde geschafft. Jede Runde wird aber im Verlauf festgehalten (S7).
 
 **S4: Daten zurücksetzen**
 - In den Einstellungen gibt es „Alles löschen und neu starten“. Vorher fragt die App nach.
@@ -115,6 +117,19 @@ Die App zeigt jeden Tag, was zu tun ist, und macht den Fortschritt über die 60 
 - Zu sehen sind die Ideen **nach den Übungen** auf dem „Geschafft!“-Bildschirm und in der Heute-Ansicht.
 - In der Heute-Ansicht steht zusätzlich: „Heute Abend für morgen vorbereiten: …“
 
+**S7: Tage und Uhrzeiten dokumentieren**
+- Damit Fortschritte messbar sind, speichert die App **Uhrzeiten**:
+  - zu jedem abgehakten Ernährungs-Punkt die Uhrzeit des Abhakens
+  - zu jedem Fitness-Tag die Uhrzeit und ob er mit Timer oder per Hand erledigt wurde
+  - zu jedem abgeschlossenen Morgenprogramm (auch 2. Runde) eine **Einheit** mit Datum, Start, Ende, Dauer, Runde, Art (heutige oder andere Übungen), Zahl der Übungen und übersprungenen Übungen
+- **Anzeige:**
+  - Unter jedem abgehakten Punkt steht „um 08:14“. Bei Nachträgen steht „nachgetragen am 6.1. um 20:05“.
+  - In der Heute-Ansicht steht „Heute erledigt um 07:12 – super!“, bei mehreren Runden mit der Anzahl.
+  - Unter „Fortschritt“ zeigt die Karte **„Deine Zahlen“**: bisherige Tage, beides geschafft, Ernährung geschafft (mit Prozent), Morgenprogramm, Runden und Minuten mit Timer, durchschnittliche Startzeit am Morgen (erste Runde je Tag), aktuelle und längste Serie (Tage in Folge mit beidem geschafft; heute zählt erst, wenn geschafft).
+  - Darunter steht der **„Verlauf“** als Tabelle, neuester Tag oben: Tag mit Wochentag, Ernährung „5/6 ✓“ mit letzter Uhrzeit, Morgenprogramm mit Startzeit, Dauer und Runden oder „per Hand“.
+  - Beim Nachtragen eines Tages stehen alle Runden dieses Tages mit Uhrzeiten.
+- Abgebrochene Programme werden nicht gespeichert.
+
 ### Bewusst nicht
 
 - Kein Konto, keine Anmeldung, kein Server, keine Synchronisation zwischen Geräten
@@ -129,34 +144,56 @@ Die App zeigt jeden Tag, was zu tun ist, und macht den Fortschritt über die 60 
 
 ## 4. Daten
 
-Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, Name `neujahr2027`.
+Gespeichert wird im Browser in der **IndexedDB-Datenbank `neujahr2027`** mit drei Tabellen (Object Stores). Uhrzeiten sind die Ortszeit des Geräts im Format `JJJJ-MM-TTTHH:MM:SS`.
 
+**`tage`**: ein Eintrag pro Tag, Schlüssel `datum`
 ```json
 {
-  "version": 1,
-  "startDatum": "2027-01-01",
-  "tonAn": true,
-  "tage": {
-    "2027-01-01": {
-      "ernaehrung": ["mahlzeiten", "wasser", "zucker", "kaffee", "wuerzen"],
-      "fitness": true
-    }
-  }
+  "datum": "2027-01-05",
+  "ernaehrung": ["mahlzeiten", "wasser"],
+  "zeiten": { "mahlzeiten": "2027-01-05T08:14:03", "wasser": "2027-01-05T19:40:11" },
+  "fitness": true,
+  "fitnessZeit": "2027-01-05T07:12:40",
+  "fitnessArt": "timer"
 }
 ```
 
+**`einheiten`**: ein Eintrag pro abgeschlossenem Morgenprogramm, Schlüssel `id` (zählt selbst hoch), Index auf `datum`
+```json
+{
+  "id": 7,
+  "datum": "2027-01-05",
+  "start": "2027-01-05T07:06:10",
+  "ende": "2027-01-05T07:12:40",
+  "sekunden": 390,
+  "runde": 1,
+  "art": "heute",
+  "uebungen": 5,
+  "uebersprungen": 1
+}
+```
+
+**`einstellungen`**: ein Eintrag pro Wert, Schlüssel `schluessel`
+```json
+{ "schluessel": "startDatum", "wert": "2027-01-01" }
+{ "schluessel": "tonAn", "wert": true }
+```
+
 - `tage` enthält nur Tage, an denen etwas eingetragen wurde.
-- Die Ernährungs-Gewohnheiten, die Übungen und die Ampel-Liste sind **fest im Code** und werden nicht gespeichert.
-- Es werden keine persönlichen Daten wie Name, Gesundheitsdaten oder Gewicht gespeichert, nur Häkchen und das Startdatum.
-- Fehlen die gespeicherten Daten oder sind sie kaputt, startet die App neu mit der Startdatum-Frage und stürzt nicht ab.
+- `sekunden` ist die echte Zeit vom Start bis zum Ende, Pausen mitgezählt.
+- Die Ernährungs-Gewohnheiten, die Übungen, die Ampel-Liste und die Snack-Ideen sind **fest im Code** und werden nicht gespeichert.
+- Es werden keine persönlichen Daten wie Name, Gesundheitsdaten oder Gewicht gespeichert, nur Häkchen, Uhrzeiten und Einstellungen.
+- **Umzug:** Frühere Versionen der App speicherten alles unter dem Schlüssel `neujahr2027` in `localStorage`. Ist die Datenbank beim Öffnen leer und liegen dort alte Daten, zieht die App sie einmalig in die Datenbank um und löscht danach den alten Eintrag.
+- **Notfall-Weg:** Ohne IndexedDB werden dieselben Daten als ein JSON-Objekt unter `neujahr2027` in `localStorage` gespeichert.
+- Unbrauchbare Einträge (falsches Datum, unbekannte Punkte, falsche Werte) werden beim Laden übersprungen. Die App stürzt nicht ab.
 
 ## 5. Oberfläche
 
 - **Für das Handy gebaut** (ab 360 px Breite). Auf dem Computer ist der Inhalt in der Mitte und schmal.
 - Unten ist eine Leiste mit 4 Bereichen:
   1. **Heute**: Tag X von 60, Ernährungs-Checkliste, Knopf „Morgenprogramm starten“
-  2. **Fortschritt**: das 60-Tage-Raster (S1)
-  3. **Lebensmittel**: die Ampel-Liste (S2)
+  2. **Fortschritt**: das 60-Tage-Raster (S1), „Deine Zahlen“ und „Verlauf“ (S7)
+  3. **Lebensmittel**: die Ampel-Liste mit den Abschnitten Lebensmittel und Getränke (S2)
   4. **Einstellungen**: Startdatum, Ton an/aus, Daten löschen, Gesundheits-Hinweis
 - **Timer-Ansicht** füllt den ganzen Bildschirm: Übungsname, Countdown in großer Schrift, Anleitung, nächste Übung, Knöpfe für Pause, Überspringen und Abbrechen.
 - Große Knöpfe und Häkchen, die man gut mit dem Daumen treffen kann (mindestens 44 × 44 px).
@@ -168,7 +205,7 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 **Technik**
 - Nur **HTML, CSS und JavaScript**, ohne externe Bibliotheken und ohne Build-Schritt.
 - Dateien: `index.html`, `style.css`, `app.js`. Die jetzige Test-Seite „Hallo“ wird ersetzt.
-- Speichern mit `localStorage`, Ton mit der Web Audio API, Bildschirm anlassen mit der Wake Lock API. Beides ist im Browser eingebaut.
+- Speichern mit IndexedDB (Notfall: `localStorage`), Ton mit der Web Audio API, Bildschirm anlassen mit der Wake Lock API. Alles ist im Browser eingebaut.
 - Die App läuft durch Öffnen der `index.html` im Browser, auch ohne Internet.
 - Es stehen keine Passwörter oder Schlüssel in den Dateien.
 
@@ -180,6 +217,7 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 | 2 | Fitness-Programm mit Timer (M3), Ton (S3), zweite Runde (S5) | morgens das Programm mit Timer machen |
 | 3 | 60-Tage-Raster (S1), Ampel-Liste (S2), Daten löschen (S4), Feinschliff | den Fortschritt sehen und Lebensmittel nachschlagen |
 | 4 | Snack-Ideen fürs Büro (S6) | jeden Morgen Snack-Ideen fürs Büro bekommen |
+| 5 | Speichern in IndexedDB (M5), Uhrzeiten mit Zahlen und Verlauf (S7), Lebensmittel und Getränke getrennt (S2) | Fortschritte mit Tagen und Uhrzeiten messen |
 
 **Grenzen**
 - Die Daten liegen nur in **diesem** Browser auf **diesem** Handy. Löscht man die Browserdaten oder wechselt das Handy, sind sie weg.
@@ -209,7 +247,7 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 - [ ] Das Raster zeigt 60 Kästchen mit den Zuständen voll, halb, leer, grau und heute, so wie in S1 beschrieben.
 - [ ] Unter dem Raster stimmt die Zahl „X von 60 Tagen voll geschafft“.
 - [ ] Ein vergangener Tag lässt sich antippen und nachtragen.
-- [ ] Die Ampel-Liste zeigt etwa 40 Lebensmittel mit Farbe und Grund.
+- [ ] Die Ampel-Liste zeigt etwa 50 Einträge mit Farbe und Grund.
 - [ ] Die Suche filtert beim Tippen, die Farb-Knöpfe filtern richtig.
 - [ ] „Alles löschen“ fragt nach und startet danach neu.
 
@@ -220,6 +258,16 @@ Gespeichert wird alles im Browser unter **einem** Schlüssel in `localStorage`, 
 - [ ] Die Ideen stehen nach den Übungen auf dem „Geschafft!“-Bildschirm und in der Heute-Ansicht.
 - [ ] Antippen klappt Zutaten und Anleitung auf.
 - [ ] In der Heute-Ansicht steht, was heute Abend für morgen vorzubereiten ist.
+
+**Nach Runde 5**
+- [ ] Alle Eingaben landen in der IndexedDB-Datenbank `neujahr2027` (Tabellen `tage`, `einheiten`, `einstellungen`) und sind nach einem Neustart des Browsers noch da.
+- [ ] Alte Daten aus `localStorage` werden beim ersten Öffnen in die Datenbank übernommen, danach ist der alte Eintrag leer.
+- [ ] Ohne IndexedDB oder wenn die Datenbank nicht antwortet, läuft die App mit `localStorage` weiter.
+- [ ] Unter jedem abgehakten Ernährungs-Punkt steht die Uhrzeit. Abwählen entfernt sie.
+- [ ] Jedes abgeschlossene Morgenprogramm, auch die 2. Runde, steht als Einheit mit Start, Ende, Dauer, Runde und übersprungenen Übungen in der Datenbank.
+- [ ] „Deine Zahlen“ rechnet Tage, Prozent, Runden, Minuten, Ø Startzeit und Serien richtig.
+- [ ] Der Verlauf zeigt jeden bisherigen Tag mit Uhrzeiten, den neuesten oben.
+- [ ] Die Ampel-Liste zeigt die Abschnitte „Lebensmittel“ und „Getränke“. Suche und Farbfilter wirken auf beide, leere Abschnitte verschwinden.
 
 **Immer**
 - [ ] Es werden keine Dateien oder Schriften aus dem Internet geladen.
